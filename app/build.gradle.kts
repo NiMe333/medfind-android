@@ -1,7 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+<<<<<<< HEAD
     alias(libs.plugins.google.android.libraries.mapsplatform.secrets.gradle.plugin)
+=======
+>>>>>>> e2c09c0 (feat: Initial project setup)
 }
 
 android {
@@ -22,7 +25,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> e2c09c0 (feat: Initial project setup)
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -40,6 +46,7 @@ android {
         jvmTarget = "11"
     }
 }
+<<<<<<< HEAD
 dependencies {
     // Project module
     implementation(project(":lib"))
@@ -76,11 +83,17 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
     // AndroidX & UI
+=======
+
+dependencies {
+
+>>>>>>> e2c09c0 (feat: Initial project setup)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
+<<<<<<< HEAD
     implementation(libs.androidx.preference)
     implementation(libs.androidx.fragment)
     implementation(libs.play.services.maps)
@@ -90,3 +103,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
+=======
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+}
+>>>>>>> e2c09c0 (feat: Initial project setup)

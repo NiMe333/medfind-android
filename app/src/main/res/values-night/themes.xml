@@ -1,4 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+<<<<<<< HEAD
 
     <style name="Theme.MedFind" parent="Theme.Material3.DayNight.NoActionBar">
 
@@ -31,3 +32,11 @@
     </style>
 
 </resources>
+=======
+    <!-- Base application theme. -->
+    <style name="Base.Theme.MedFind" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your dark theme here. -->
+        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    </style>
+</resources>
+>>>>>>> e2c09c0 (feat: Initial project setup)

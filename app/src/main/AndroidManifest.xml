@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+<<<<<<< HEAD
     xmlns:tools="http://schemas.android.com/tools" >
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
@@ -7,11 +8,16 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+=======
+    xmlns:tools="http://schemas.android.com/tools">
+
+>>>>>>> e2c09c0 (feat: Initial project setup)
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
+<<<<<<< HEAD
         android:usesCleartextTraffic="true"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -22,6 +28,15 @@
         <activity
             android:name=".MainActivity"
             android:exported="true" >
+=======
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MedFind">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+>>>>>>> e2c09c0 (feat: Initial project setup)
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
