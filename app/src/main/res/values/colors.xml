@@ -1,5 +1,31 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Primary -->
+    <color name="md_theme_primary">#1976D2</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+
+    <!-- Secondary -->
+    <color name="md_theme_secondary">#1565C0</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+
+    <!-- Background -->
+    <color name="md_theme_background">#F5F5F5</color>
+    <color name="md_theme_onBackground">#212121</color>
+
+    <!-- Surface -->
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#212121</color>
+
+    <!-- Material3 containers -->
+    <color name="md_theme_primaryContainer">#E3F2FD</color>
+    <color name="md_theme_onPrimaryContainer">#0D47A1</color>
+
+    <color name="md_theme_surfaceContainer">#EEF3F8</color>
+    <color name="md_theme_onSurfaceContainer">#1C1B1F</color>
+
+    <!-- Error -->
+    <color name="md_theme_error">#B00020</color>
+    <color name="md_theme_onError">#FFFFFF</color>
+
+    <!-- Bottom nav -->
+    <color name="nav_item_unselected">#757575</color>
 </resources>

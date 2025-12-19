@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MedFind"
 include(":app")
+include(":lib")
