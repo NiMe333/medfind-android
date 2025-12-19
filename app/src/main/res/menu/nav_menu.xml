@@ -1,18 +1,14 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-
     <item
-        android:id="@+id/navigation_home"
+        android:id="@+id/homeFragment"
         android:icon="@drawable/ic_home"
-        android:title="@string/btn_home" />
-
+        android:title="Home"/>
     <item
-        android:id="@+id/navigation_map"
+        android:id="@+id/nearbyFragment"
         android:icon="@drawable/ic_nearby"
-        android:title="@string/btn_map" />
-
+        android:title="Nearby"/>
     <item
-        android:id="@+id/navigation_settings"
+        android:id="@+id/settingsFragment"
         android:icon="@drawable/ic_settings"
-        android:title="@string/btn_settings" />
-
+        android:title="Settings"/>
 </menu>
