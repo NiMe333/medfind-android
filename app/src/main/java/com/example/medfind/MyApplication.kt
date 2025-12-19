@@ -3,7 +3,7 @@ package com.example.medfind
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
-import com.example.lib.Facility
+import com.example.lib.Institution
 
 class MyApplication : Application() {
 

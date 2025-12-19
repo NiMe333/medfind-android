@@ -2,7 +2,7 @@ package com.example.lib
 
 import java.util.UUID
 
-data class Facility(
+data class Institution(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val address: String,
@@ -12,7 +12,7 @@ data class Facility(
     val email: String? = null,
     val website: String? = null,
     val services: MutableList<Service> = mutableListOf(),
-    val contacts: MutableList<Contact> = mutableListOf(),
+    val contacts: String,
     val reviews: MutableList<Review> = mutableListOf()
 ) {
 
@@ -25,11 +25,6 @@ data class Facility(
     fun addService(service: Service) = services.add(service)
     fun removeService(service: Service) = services.remove(service)
     fun getAllServices(): List<Service> = services.toList()
-
-    // ----- Contacts -----
-    fun addContact(contact: Contact) = contacts.add(contact)
-    fun removeContact(contact: Contact) = contacts.remove(contact)
-    fun getAllContacts(): List<Contact> = contacts.toList()
 
     // ----- Reviews -----
     fun addReview(review: Review) = reviews.add(review)
