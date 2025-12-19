@@ -4,6 +4,8 @@ import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import com.example.lib.Institution
+import androidx.preference.PreferenceManager
+import org.osmdroid.config.Configuration
 
 class MyApplication : Application() {
 
@@ -15,7 +17,7 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-
+        Configuration.getInstance().load(applicationContext, androidx.preference.PreferenceManager.getDefaultSharedPreferences(applicationContext))
     }
 
 }

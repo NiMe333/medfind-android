@@ -12,7 +12,7 @@ data class Institution(
     val email: String? = null,
     val website: String? = null,
     val services: MutableList<Service> = mutableListOf(),
-    val contacts: String,
+    val contacts: String? = null,
     val reviews: MutableList<Review> = mutableListOf()
 ) {
 

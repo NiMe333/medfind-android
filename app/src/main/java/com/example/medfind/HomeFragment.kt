@@ -1,59 +1,97 @@
 package com.example.medfind
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.location.Location
 import android.os.Bundle
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import com.example.lib.Institution
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
+import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [HomeFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class HomeFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
+    private lateinit var mapView: MapView
+    private lateinit var locationOverlay: MyLocationNewOverlay
+
+    private val LOCATION_PERMISSION_REQUEST = 1001
+
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        container: android.view.ViewGroup?,
+        savedInstanceState: Bundle?
+    ): android.view.View? {
+        val view = inflater.inflate(R.layout.fragment_home, container, false)
+        mapView = view.findViewById(R.id.map)
+
+        // Konfiguracija zemljevida
+        mapView.setTileSource(TileSourceFactory.MAPNIK)
+        mapView.setMultiTouchControls(true)
+        mapView.controller.setZoom(12.0)
+        mapView.controller.setCenter(GeoPoint(46.0569, 14.5058)) // center na Ljubljano
+
+        setupLocationOverlay()
+        displayHospitals()
+
+        return view
+    }
+
+    private fun setupLocationOverlay() {
+        val context = requireContext()
+        locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(context), mapView)
+
+        // Preveri dovoljenja
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            locationOverlay.enableMyLocation()
+        } else {
+            ActivityCompat.requestPermissions(requireActivity(),
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                LOCATION_PERMISSION_REQUEST)
+        }
+
+        mapView.overlays.add(locationOverlay)
+    }
+
+    private fun displayHospitals() {
+        val hospitals: List<Institution> = listOf(
+            Institution(
+                name = "General Hospital",
+                address = "Main Street 1",
+                latitude = 46.05,
+                longitude = 14.51,
+                contacts = "Reception"
+            ),
+            Institution(
+                name = "City Clinic",
+                address = "Health Ave 12",
+                latitude = 46.06,
+                longitude = 14.52,
+                contacts = "Info desk"
+            )
+        )
+
+        hospitals.forEach { hospital ->
+            val marker = Marker(mapView)
+            marker.position = GeoPoint(hospital.latitude, hospital.longitude)
+            marker.title = hospital.name
+            marker.subDescription = hospital.address
+            marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            mapView.overlays.add(marker)
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_home, container, false)
-    }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment HomeFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            HomeFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
-    }
+    // --- Lifecycle metode MapView ---
+    override fun onResume() { super.onResume(); mapView.onResume() }
+    override fun onPause() { mapView.onPause(); super.onPause() }
+    override fun onDestroyView() { mapView.onDetach(); super.onDestroyView() }
 }

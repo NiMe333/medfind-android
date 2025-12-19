@@ -14,7 +14,7 @@ object InstitutionRepository {
                     address = "Street $i",
                     latitude = 46.0 + i * 0.01,
                     longitude = 14.5 + i * 0.01,
-                    contacts = "Info $i"
+                    contacts = "Info $i" // opcijsko, ker je nullable
                 )
             )
         }
