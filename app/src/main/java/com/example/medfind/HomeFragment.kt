@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.example.lib.Institution
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
@@ -473,24 +474,89 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     }
                 },
                 onInfoClick = { element ->
-                    // Info - tu boš odprl nov fragment z informacijami
-                    Toast.makeText(
-                        requireContext(),
-                        "Odpiranje informacij za ${element.tags?.name}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    // val fragment = InstitutionDetailFragment.newInstance(element)
-                    // parentFragmentManager.beginTransaction()
-                    //     .replace(R.id.fragment_container, fragment)
-                    //     .addToBackStack(null)
-                    //     .commit()
+                    // Pretvori Element v Institution in odpri InstituteFragment
+                    val institution = elementToInstitution(element)
+                    openInstituteFragment(institution)
                 }
             )
 
             marker?.let { mapView.overlays.add(it) }
         }
         mapView.invalidate()
+    }
+
+    private fun elementToInstitution(element: Element): Institution {
+        val tags = element.tags
+        val instLat = element.lat ?: element.center?.lat ?: 0.0
+        val instLon = element.lon ?: element.center?.lon ?: 0.0
+
+        val address = buildAddress(tags)
+
+        val phones = mutableListOf<String>()
+        tags?.phone?.let { phones.add(it) }
+        tags?.contactPhone?.let { if (!phones.contains(it)) phones.add(it) }
+
+        val email = tags?.contactEmail ?: tags?.email
+        val website = tags?.contactWebsite ?: tags?.website
+
+        return Institution(
+            name = tags?.name ?: "Neznana ustanova",
+            address = address,
+            latitude = instLat,
+            longitude = instLon,
+            amenity = tags?.amenity,
+            phones = phones,
+            email = email,
+            website = website,
+            openingHours = tags?.opening_hours,
+            emergency = tags?.emergency,
+            healthcare = tags?.healthcare,
+            speciality = tags?.speciality,
+            contacts = tags?.amenity
+        )
+    }
+
+    private fun buildAddress(tags: Tags?): String {
+        if (tags == null) return "Naslov ni na voljo"
+
+        val parts = mutableListOf<String>()
+
+        tags.street?.let { street ->
+            val address = if (tags.houseNumber != null) {
+                "$street ${tags.houseNumber}"
+            } else {
+                street
+            }
+            parts.add(address)
+        }
+
+        val cityPart = when {
+            tags.postcode != null && tags.city != null -> "${tags.postcode} ${tags.city}"
+            tags.city != null -> tags.city
+            else -> null
+        }
+        cityPart?.let { parts.add(it) }
+
+        return if (parts.isNotEmpty()) {
+            parts.joinToString(", ")
+        } else {
+            tags.name ?: "Naslov ni na voljo"
+        }
+    }
+
+    private fun openInstituteFragment(institution: Institution) {
+        val bundle = Bundle().apply {
+            putSerializable("institution", institution)
+            viewModel.userLocation?.let {
+                putDouble("userLat", it.latitude)
+                putDouble("userLon", it.longitude)
+            }
+        }
+
+        findNavController().navigate(
+            R.id.action_homeFragment_to_instituteFragment,
+            bundle
+        )
     }
 
     private fun loadHealthInstitutions(lat: Double, lon: Double, radius: Double) {
