@@ -38,10 +38,6 @@ class SettingsFragment : Fragment() {
         MyApplication.darkModeEnabled = binding.switchDarkMode.isChecked
         applyDarkMode(MyApplication.darkModeEnabled)
 
-        binding.switchLocation.isChecked =
-            prefs.getBoolean("location_enabled", false)
-        MyApplication.locationEnabled = binding.switchLocation.isChecked
-
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean("notifications_enabled", isChecked).apply()
             MyApplication.notificationsEnabled = isChecked
@@ -53,11 +49,6 @@ class SettingsFragment : Fragment() {
             applyDarkMode(isChecked)
         }
 
-        // Listener za Location
-        binding.switchLocation.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("location_enabled", isChecked).apply()
-            MyApplication.locationEnabled = isChecked
-        }
     }
 
     private fun applyDarkMode(enabled: Boolean) {

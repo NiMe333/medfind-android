@@ -12,7 +12,6 @@ class MyApplication : Application() {
     companion object {
         var notificationsEnabled: Boolean = false
         var darkModeEnabled: Boolean = false
-        var locationEnabled: Boolean = false
     }
 
     override fun onCreate() {
