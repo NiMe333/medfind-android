@@ -12,9 +12,11 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.example.lib.Institution
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,6 +51,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val healthRepo = HealthInstitutionsRepository(client)
     private val routingRepo = RoutingRepository(client)
 
+    private var pendingInstitution: Institution? = null
+
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
             val newLocation = GeoPoint(location.latitude, location.longitude)
@@ -59,6 +63,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                 Log.d("HomeFragment", "Lokacija spremenjena na ($newLocation)")
 
+                val wasNull = viewModel.userLocation == null
                 viewModel.userLocation = newLocation
 
                 mapView.controller.animateTo(newLocation, 18.0, 1000L)
@@ -66,6 +71,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                 mapView.post {
                     updateUserMarker(newLocation)
+                }
+
+                // Če imamo čakajočo institucijo in smo ravno dobili prvo lokacijo
+                if (wasNull && pendingInstitution != null) {
+                    Log.d("HomeFragment", "Risanje poti do čakajoče institucije")
+                    drawRouteTo(pendingInstitution!!)
+                    pendingInstitution = null
                 }
 
                 loadHealthInstitutions(location.latitude, location.longitude, radiusMeters)
@@ -98,7 +110,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             handleSOSClick()
         }
 
-        if (viewModel.userLocation != null) {
+        // Najprej preveri za navigacijo do institucije
+        val shouldNavigate = arguments?.getBoolean("navigateToInstitution", false) ?: false
+        val institution = arguments?.getSerializable("institution") as? Institution
+
+        if (shouldNavigate && institution != null) {
+            // Počisti argumente najprej
+            arguments?.clear()
+
+            // Nastavi zemljevid
+            mapView.post {
+                handleInstitutionNavigation(institution)
+            }
+        } else if (viewModel.userLocation != null) {
+            // Normalen prikaz z obstoječo lokacijo
             mapView.controller.setZoom(viewModel.zoomLevel)
             mapView.controller.setCenter(viewModel.userLocation)
 
@@ -136,12 +161,136 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 mapView.invalidate()
             }
         } else {
+            // Še ni lokacije - prikaži Slovenijo
             mapView.controller.setZoom(7.0)
             mapView.controller.setCenter(GeoPoint(46.1512, 14.9955))
             mapView.invalidate()
         }
 
         startLocationUpdates()
+    }
+
+    private fun handleInstitutionNavigation(institution: Institution) {
+        // Nastavi zoom in centriraj na institucijo
+        val institutionLocation = GeoPoint(institution.latitude, institution.longitude)
+        mapView.controller.setZoom(17.0)
+        mapView.controller.setCenter(institutionLocation)
+
+        // Počisti obstoječe overlaye
+        mapView.overlays.clear()
+
+        // Dodaj marker za institucijo
+        val marker = Marker(mapView)
+        marker.position = institutionLocation
+        marker.title = institution.name
+        marker.snippet = institution.address
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+
+        // Nastavi ikono glede na tip
+        when {
+            institution.isHospital() -> {
+                marker.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_hospital)
+            }
+            institution.isPharmacy() -> {
+                marker.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_pharmacy)
+            }
+            institution.isClinic() -> {
+                marker.icon = ContextCompat.getDrawable(requireContext(), android.R.drawable.ic_menu_mylocation)
+            }
+        }
+
+        mapView.overlays.add(marker)
+
+        // Če imamo uporabnikovo lokacijo, nariši pot
+        if (viewModel.userLocation != null) {
+            // Dodaj uporabniški marker
+            addUserMarker(viewModel.userLocation!!)
+
+            // Nariši pot do institucije
+            drawRouteTo(institution)
+        } else {
+            // Shrani institucijo za risanje poti, ko dobimo lokacijo
+            pendingInstitution = institution
+            Log.d("HomeFragment", "Lokacija še ni na voljo, čakam...")
+            Toast.makeText(
+                requireContext(),
+                "Čakam na lokacijo...",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
+        mapView.invalidate()
+
+        Toast.makeText(
+            requireContext(),
+            "Navigacija do ${institution.name}",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun drawRouteTo(institution: Institution) {
+        viewModel.userLocation?.let { userLoc ->
+            val institutionLocation = GeoPoint(institution.latitude, institution.longitude)
+
+            lifecycleScope.launch {
+                try {
+                    val route = withContext(Dispatchers.IO) {
+                        routingRepo.fetchRoute(userLoc, institutionLocation)
+                    }
+
+                    if (route != null && route.isNotEmpty()) {
+                        // Odstrani staro pot
+                        viewModel.routePolyline?.let { mapView.overlays.remove(it) }
+
+                        // Dodaj novo pot
+                        val polyline = Polyline().apply {
+                            outlinePaint.color = Color.RED
+                            outlinePaint.strokeWidth = 8f
+                        }
+
+                        route.forEach { point ->
+                            polyline.addPoint(point)
+                        }
+
+                        viewModel.routePolyline = polyline
+                        viewModel.routePoints = route
+                        mapView.overlays.add(polyline)
+                        mapView.invalidate()
+
+                        Log.d("HomeFragment", "Pot narisana do ${institution.name}")
+                    } else {
+                        // Fallback - nariši direktno črto
+                        val polyline = Polyline().apply {
+                            outlinePaint.color = Color.RED
+                            outlinePaint.strokeWidth = 8f
+                            outlinePaint.setPathEffect(
+                                android.graphics.DashPathEffect(floatArrayOf(20f, 10f), 0f)
+                            )
+                            addPoint(userLoc)
+                            addPoint(institutionLocation)
+                        }
+
+                        viewModel.routePolyline = polyline
+                        viewModel.routePoints = listOf(userLoc, institutionLocation)
+                        mapView.overlays.add(polyline)
+                        mapView.invalidate()
+
+                        Toast.makeText(
+                            requireContext(),
+                            "Prikazana je direktna razdalja",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } catch (e: Exception) {
+                    Log.e("HomeFragment", "Napaka pri risanju poti", e)
+                    Toast.makeText(
+                        requireContext(),
+                        "Napaka pri izračunu poti",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     }
 
     private fun handleSOSClick() {
@@ -331,7 +480,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    // TODO: Odpri InstitutionDetailFragment
                     // val fragment = InstitutionDetailFragment.newInstance(element)
                     // parentFragmentManager.beginTransaction()
                     //     .replace(R.id.fragment_container, fragment)
@@ -344,6 +492,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         mapView.invalidate()
     }
+
     private fun loadHealthInstitutions(lat: Double, lon: Double, radius: Double) {
         Log.d("HomeFragment", "Nalagam ustanove za lokacijo ($lat, $lon)")
 

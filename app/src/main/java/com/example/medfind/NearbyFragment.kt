@@ -176,6 +176,22 @@ class NearbyFragment : Fragment() {
                     institutions.add(institution)
                 }
 
+                // Sortiraj institucije: najprej bolnišnice, nato lekarne, nato ostalo
+                institutions.sortWith(compareBy<Institution> { institution ->
+                    when {
+                        institution.isHospital() -> 0  // Bolnišnice najprej
+                        institution.isPharmacy() -> 1  // Lekarne druge
+                        institution.isClinic() -> 2    // Klinike/ambulante tretje
+                        else -> 3                      // Ostalo nazadnje
+                    }
+                }.thenBy { institution ->
+                    // Znotraj vsake kategorije sortiraj po razdalji
+                    currentUserLocation?.let { userLoc ->
+                        val instLoc = GeoPoint(institution.latitude, institution.longitude)
+                        GeoUtils.calculateDistance(userLoc, instLoc)
+                    } ?: Double.MAX_VALUE
+                })
+
                 // Posodobi adapter z lokacijo
                 adapter = InstitutionAdapter(
                     institutions = institutions,

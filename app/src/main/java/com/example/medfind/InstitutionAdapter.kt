@@ -15,7 +15,7 @@ class InstitutionAdapter(
     private val onClick: (Institution) -> Unit
 ) : RecyclerView.Adapter<InstitutionAdapter.InstitutionViewHolder>() {
 
-    inner class InstitutionViewHolder(
+    class InstitutionViewHolder(
         val binding: ItemInstitutionBinding
     ) : RecyclerView.ViewHolder(binding.root)
 

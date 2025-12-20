@@ -158,10 +158,16 @@ class InstituteFragment : Fragment() {
                 tvHealthcare.visibility = View.GONE
             }
 
+            // Kontakt card - skrij če ni nobenih kontaktov
+            if (phone == null && inst.email == null && inst.website == null && inst.openingHours == null) {
+                contactCard.visibility = View.GONE
+            }
+
             // Če ni nobenih dodatnih info, skrij cel card
             if (!inst.hasEmergency() && inst.speciality == null && inst.healthcare == null) {
                 infoCard.visibility = View.GONE
             }
+
         }
     }
 
@@ -191,21 +197,14 @@ class InstituteFragment : Fragment() {
 
             // Gumb za navigacijo
             btnNavigate.setOnClickListener {
-                val uri =
-                    "geo:${inst.latitude},${inst.longitude}?q=${inst.latitude},${inst.longitude}(${inst.name})".toUri()
-                val intent = Intent(Intent.ACTION_VIEW, uri)
-                intent.setPackage("com.google.android.apps.maps")
-
-                if (intent.resolveActivity(requireActivity().packageManager) != null) {
-                    startActivity(intent)
-                } else {
-                    // Fallback - odpri v brskalniku
-                    val browserIntent = Intent(
-                        Intent.ACTION_VIEW,
-                        "https://www.google.com/maps/search/?api=1&query=${inst.latitude},${inst.longitude}".toUri()
-                    )
-                    startActivity(browserIntent)
+                // Pripravi bundle z institucijo za HomeFragment
+                val bundle = Bundle().apply {
+                    putSerializable("institution", inst)
+                    putBoolean("navigateToInstitution", true)
                 }
+
+                // Navigiraj na HomeFragment
+                findNavController().navigate(R.id.homeFragment, bundle)
             }
 
             // Klik na telefon container
@@ -213,31 +212,6 @@ class InstituteFragment : Fragment() {
                 btnCall.performClick()
             }
 
-            // Klik na email container
-            emailContainer.setOnClickListener {
-                inst.email?.let { email ->
-                    val intent = Intent(Intent.ACTION_SENDTO).apply {
-                        data = Uri.parse("mailto:$email")
-                    }
-                    if (intent.resolveActivity(requireActivity().packageManager) != null) {
-                        startActivity(intent)
-                    } else {
-                        Toast.makeText(
-                            requireContext(),
-                            "Ni aplikacije za pošiljanje emaila",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-            }
-
-            // Klik na website container
-            websiteContainer.setOnClickListener {
-                inst.website?.let { website ->
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(website))
-                    startActivity(intent)
-                }
-            }
         }
     }
 
