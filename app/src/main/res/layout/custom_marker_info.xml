@@ -9,88 +9,126 @@
     app:cardCornerRadius="16dp"
     app:cardBackgroundColor="@android:color/white">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="16dp"
-        android:minWidth="200dp">
+        android:minWidth="250dp">
 
-        <!-- Header z ikono in tipom -->
-        <LinearLayout
-            android:layout_width="match_parent"
+        <!-- Ikona ustanove -->
+        <ImageView
+            android:id="@+id/infoIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_hospital"
+            app:tint="@color/design_default_color_primary"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <!-- Tip ustanove -->
+        <TextView
+            android:id="@+id/infoType"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:text="BOLNIŠNICA"
+            android:textSize="12sp"
+            android:textColor="#666666"
+            android:textStyle="bold"
+            android:textAllCaps="true"
+            app:layout_constraintStart_toEndOf="@id/infoIcon"
+            app:layout_constraintEnd_toStartOf="@id/btnClose"
+            app:layout_constraintTop_toTopOf="@id/infoIcon"
+            app:layout_constraintBottom_toBottomOf="@id/infoIcon"/>
 
-            <ImageView
-                android:id="@+id/infoIcon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_hospital"
-                android:layout_marginEnd="12dp"
-                app:tint="@color/design_default_color_primary"/>
-
-            <TextView
-                android:id="@+id/infoType"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Bolnišnica"
-                android:textSize="12sp"
-                android:textColor="#666666"
-                android:textStyle="bold"
-                android:textAllCaps="true"/>
-
-        </LinearLayout>
+        <!-- Close button -->
+        <ImageButton
+            android:id="@+id/btnClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Zapri"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="#999999" />
 
         <!-- Ime ustanove -->
         <TextView
             android:id="@+id/infoTitle"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="Univerzitetni klinični center"
             android:textSize="16sp"
             android:textColor="#1C274C"
             android:textStyle="bold"
-            android:layout_marginBottom="8dp"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/infoIcon"/>
+
+        <!-- Ikona razdalje -->
+        <ImageView
+            android:id="@+id/iconDistance"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginTop="8dp"
+            android:src="@android:drawable/ic_menu_mylocation"
+            app:tint="#999999"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/infoTitle"/>
 
         <!-- Razdalja -->
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/infoDistance"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_marginStart="6dp"
+            android:text="2.5 km stran"
+            android:textSize="14sp"
+            android:textColor="#999999"
+            app:layout_constraintStart_toEndOf="@id/iconDistance"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/iconDistance"
+            app:layout_constraintBottom_toBottomOf="@id/iconDistance"/>
 
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@android:drawable/ic_menu_mylocation"
-                android:layout_marginEnd="6dp"
-                app:tint="#999999"/>
+        <!-- Info button (samo ikona) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnInfo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:contentDescription="Več informacij"
+            app:icon="@android:drawable/ic_menu_info_details"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:cornerRadius="12dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/infoDistance"
+            style="@style/Widget.Material3.Button.OutlinedButton"/>
 
-            <TextView
-                android:id="@+id/infoDistance"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="2.5 km stran"
-                android:textSize="14sp"
-                android:textColor="#999999"/>
-
-        </LinearLayout>
-
+        <!-- Navigate button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNavigate"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="12dp"
             android:text="Navigiraj"
             android:textSize="14sp"
-            android:layout_marginTop="12dp"
             app:icon="@android:drawable/ic_menu_directions"
             app:iconGravity="textStart"
-            app:cornerRadius="8dp"
+            app:cornerRadius="12dp"
+            app:layout_constraintStart_toEndOf="@id/btnInfo"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/infoDistance"
             style="@style/Widget.Material3.Button.TonalButton"/>
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -185,7 +185,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             ).show()
 
             drawRouteToHospital(userLoc, GeoPoint(hospLat, hospLon))
-            mapView.controller.animateTo(GeoPoint(hospLat, hospLon), 16.0, 1500L)
+            mapView.controller.animateTo(GeoPoint(hospLat, hospLon), 17.0, 1500L)
         }
     }
 
@@ -310,24 +310,40 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 requireContext(),
                 mapView,
                 inst,
-                viewModel.userLocation
-            ) { position ->
-                viewModel.userLocation?.let { userLoc ->
-                    drawRouteToHospital(userLoc, position)
-                    mapView.controller.animateTo(position, 16.0, 1500L)
+                viewModel.userLocation,
+                onNavigateClick = { position ->
+                    // Navigacija
+                    viewModel.userLocation?.let { userLoc ->
+                        drawRouteToHospital(userLoc, position)
+                        mapView.controller.animateTo(position, 18.0, 1500L)
+                        Toast.makeText(
+                            requireContext(),
+                            "Navigacija do ${inst.tags?.name}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                },
+                onInfoClick = { element ->
+                    // Info - tu boš odprl nov fragment z informacijami
                     Toast.makeText(
                         requireContext(),
-                        "Navigacija do ${inst.tags?.name}",
+                        "Odpiranje informacij za ${element.tags?.name}",
                         Toast.LENGTH_SHORT
                     ).show()
+
+                    // TODO: Odpri InstitutionDetailFragment
+                    // val fragment = InstitutionDetailFragment.newInstance(element)
+                    // parentFragmentManager.beginTransaction()
+                    //     .replace(R.id.fragment_container, fragment)
+                    //     .addToBackStack(null)
+                    //     .commit()
                 }
-            }
+            )
 
             marker?.let { mapView.overlays.add(it) }
         }
         mapView.invalidate()
     }
-
     private fun loadHealthInstitutions(lat: Double, lon: Double, radius: Double) {
         Log.d("HomeFragment", "Nalagam ustanove za lokacijo ($lat, $lon)")
 
