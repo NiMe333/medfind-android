@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardElevation="8dp"
+    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="@android:color/white">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:minWidth="200dp">
+
+        <!-- Header z ikono in tipom -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <ImageView
+                android:id="@+id/infoIcon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_hospital"
+                android:layout_marginEnd="12dp"
+                app:tint="@color/design_default_color_primary"/>
+
+            <TextView
+                android:id="@+id/infoType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Bolnišnica"
+                android:textSize="12sp"
+                android:textColor="#666666"
+                android:textStyle="bold"
+                android:textAllCaps="true"/>
+
+        </LinearLayout>
+
+        <!-- Ime ustanove -->
+        <TextView
+            android:id="@+id/infoTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Univerzitetni klinični center"
+            android:textSize="16sp"
+            android:textColor="#1C274C"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Razdalja -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@android:drawable/ic_menu_mylocation"
+                android:layout_marginEnd="6dp"
+                app:tint="#999999"/>
+
+            <TextView
+                android:id="@+id/infoDistance"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2.5 km stran"
+                android:textSize="14sp"
+                android:textColor="#999999"/>
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNavigate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Navigiraj"
+            android:textSize="14sp"
+            android:layout_marginTop="12dp"
+            app:icon="@android:drawable/ic_menu_directions"
+            app:iconGravity="textStart"
+            app:cornerRadius="8dp"
+            style="@style/Widget.Material3.Button.TonalButton"/>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
