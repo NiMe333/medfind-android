@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.osmdroid.util.GeoPoint
+import androidx.navigation.fragment.findNavController
+
 
 class NearbyFragment : Fragment() {
 
@@ -33,6 +35,8 @@ class NearbyFragment : Fragment() {
     private lateinit var institutions: MutableList<Institution>
     private lateinit var repository: HealthInstitutionsRepository
     private lateinit var locationManager: LocationManager
+
+    private var currentUserLocation: GeoPoint? = null
 
     private val LOCATION_PERMISSION_REQUEST_CODE = 1001
 
@@ -56,11 +60,7 @@ class NearbyFragment : Fragment() {
             institutions = institutions,
             userLocation = null,
             onClick = { institution ->
-                Toast.makeText(
-                    requireContext(),
-                    "Kliknil si na: ${institution.name}",
-                    Toast.LENGTH_SHORT
-                ).show()
+                openDetailFragment(institution)
             }
         )
 
@@ -70,6 +70,21 @@ class NearbyFragment : Fragment() {
         binding.progressBar.visibility = View.VISIBLE
 
         checkLocationPermissionAndFetch()
+    }
+
+    private fun openDetailFragment(institution: Institution) {
+        val bundle = Bundle().apply {
+            putSerializable("institution", institution)
+            currentUserLocation?.let {
+                putDouble("userLat", it.latitude)
+                putDouble("userLon", it.longitude)
+            }
+        }
+
+        findNavController().navigate(
+            R.id.action_nearbyFragment_to_instituteFragment,
+            bundle
+        )
     }
 
     private fun checkLocationPermissionAndFetch() {
@@ -147,7 +162,7 @@ class NearbyFragment : Fragment() {
 
     private fun loadInstitutions(lat: Double, lon: Double) {
         val radius = 5000.0
-        val currentLocation = GeoPoint(lat, lon)
+        currentUserLocation = GeoPoint(lat, lon)
 
         lifecycleScope.launch {
             try {
@@ -161,17 +176,12 @@ class NearbyFragment : Fragment() {
                     institutions.add(institution)
                 }
 
-                // Posodobi adapter z novo lokacijo
+                // Posodobi adapter z lokacijo
                 adapter = InstitutionAdapter(
                     institutions = institutions,
-                    userLocation = currentLocation,
+                    userLocation = currentUserLocation,
                     onClick = { institution ->
-                        Toast.makeText(
-                            requireContext(),
-                            "Kliknil si na: ${institution.name}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        // TODO: Odpri detail fragment
+                        openDetailFragment(institution)
                     }
                 )
                 binding.recyclerInstitutions.adapter = adapter
@@ -205,18 +215,13 @@ class NearbyFragment : Fragment() {
         val instLat = element.lat ?: element.center?.lat ?: 0.0
         val instLon = element.lon ?: element.center?.lon ?: 0.0
 
-        // Zgradi naslov iz tagov
         val address = buildAddress(tags)
 
-        // Zberi vse telefone
         val phones = mutableListOf<String>()
         tags?.phone?.let { phones.add(it) }
         tags?.contactPhone?.let { if (!phones.contains(it)) phones.add(it) }
 
-        // Email (prednost ima contact:email)
         val email = tags?.contactEmail ?: tags?.email
-
-        // Website (prednost ima contact:website)
         val website = tags?.contactWebsite ?: tags?.website
 
         return Institution(
@@ -232,7 +237,7 @@ class NearbyFragment : Fragment() {
             emergency = tags?.emergency,
             healthcare = tags?.healthcare,
             speciality = tags?.speciality,
-            contacts = tags?.amenity // Za backward compatibility
+            contacts = tags?.amenity
         )
     }
 
@@ -241,7 +246,6 @@ class NearbyFragment : Fragment() {
 
         val parts = mutableListOf<String>()
 
-        // Ulica in hišna številka
         tags.street?.let { street ->
             val address = if (tags.houseNumber != null) {
                 "$street ${tags.houseNumber}"
@@ -251,7 +255,6 @@ class NearbyFragment : Fragment() {
             parts.add(address)
         }
 
-        // Poštna številka in mesto
         val cityPart = when {
             tags.postcode != null && tags.city != null -> "${tags.postcode} ${tags.city}"
             tags.city != null -> tags.city

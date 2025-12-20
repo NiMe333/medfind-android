@@ -1,22 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
     app:startDestination="@id/homeFragment">
 
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.example.medfind.HomeFragment"
-        android:label="Home" />
+        android:label="Home"
+        tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/nearbyFragment"
         android:name="com.example.medfind.NearbyFragment"
-        android:label="Nearby" />
+        android:label="Nearby"
+        tools:layout="@layout/fragment_nearby">
+
+        <action
+            android:id="@+id/action_nearbyFragment_to_instituteFragment"
+            app:destination="@id/instituteFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.medfind.SettingsFragment"
-        android:label="Settings" />
+        android:label="Settings"
+        tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/instituteFragment"
+        android:name="com.example.medfind.InstituteFragment"
+        android:label="Institution Details"
+        tools:layout="@layout/fragment_institute" />
 
 </navigation>

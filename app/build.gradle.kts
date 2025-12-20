@@ -53,6 +53,7 @@ dependencies {
     implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
     implementation("androidx.activity:activity-compose:1.9.2")
+    implementation("androidx.cardview:cardview:1.0.0")
 
     // Navigation
     implementation("androidx.navigation:navigation-fragment-ktx:2.7.5")

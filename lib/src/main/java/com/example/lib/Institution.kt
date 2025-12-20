@@ -1,6 +1,7 @@
 package com.example.lib
 
 import java.util.UUID
+import java.io.Serializable
 
 data class Institution(
     val id: String = UUID.randomUUID().toString(),
@@ -8,17 +9,17 @@ data class Institution(
     val address: String,
     val latitude: Double,
     val longitude: Double,
-    val amenity: String? = null, // hospital, pharmacy, clinic
+    val amenity: String? = null,
     val phones: MutableList<String> = mutableListOf(),
     val email: String? = null,
     val website: String? = null,
     val openingHours: String? = null,
-    val emergency: String? = null, // yes/no - ali sprejema urgence
-    val healthcare: String? = null, // Tip zdravstvene oskrbe
-    val speciality: String? = null, // Specializacija (kardiologija, pediatrija...)
+    val emergency: String? = null,
+    val healthcare: String? = null,
+    val speciality: String? = null,
     val services: MutableList<Service> = mutableListOf(),
-    val contacts: String? = null, // Za backward compatibility
-) {
+    val contacts: String? = null,
+) : Serializable {
 
     // ----- Phones -----
     fun addPhone(phone: String) = phones.add(phone)
