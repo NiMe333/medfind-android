@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.medfind.databinding.FragmentNearbyBinding
+import com.example.lib.Institution
 
 class NearbyFragment : Fragment() {
 
@@ -14,10 +15,11 @@ class NearbyFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: InstitutionAdapter
-    private lateinit var institutions: MutableList<com.example.lib.Institution>
+    private lateinit var institutions: MutableList<Institution>
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentNearbyBinding.inflate(inflater, container, false)
