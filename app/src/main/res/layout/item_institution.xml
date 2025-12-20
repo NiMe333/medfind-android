@@ -84,7 +84,6 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:drawablePadding="6dp"
-            app:drawableStartCompat="@android:drawable/ic_menu_mylocation"
             app:drawableTint="?attr/colorOnSurfaceVariant"
             app:layout_constraintTop_toBottomOf="@id/chipType"
             app:layout_constraintStart_toEndOf="@id/ivInstitutionIcon"
