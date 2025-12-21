@@ -1,101 +1,108 @@
 package com.example.medfind
 
-import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.BitmapDrawable
+import androidx.core.content.ContextCompat
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toDrawable
-import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.content.ContextCompat
+
 object MapUtils {
 
-    fun createUserMarker(context: Context, mapView: MapView, point: GeoPoint): Marker {
-        val marker = Marker(mapView)
-        marker.position = point
-        marker.title = "Tvoja lokacija"
-        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-        marker.setInfoWindowAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_TOP)
-
-        val size = 45
-        val bitmap = createBitmap(size, size)
+    private fun createBlueCircleIcon(context: Context): BitmapDrawable {
+        val size = 48
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val paint = Paint().apply {
-            color = Color.BLUE
-            isAntiAlias = true
-        }
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-        marker.icon = bitmap.toDrawable(context.resources)
 
-        return marker
+        val paint = Paint().apply {
+            isAntiAlias = true
+            style = Paint.Style.FILL
+        }
+
+        paint.color = 0xFF2196F3.toInt()
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+
+        paint.color = 0xFF64B5F6.toInt()
+        canvas.drawCircle(size / 2f, size / 2f, size / 2.8f, paint)
+
+        paint.color = 0xFFFFFFFF.toInt()
+        canvas.drawCircle(size / 2f, size / 2f, size / 6f, paint)
+
+        return BitmapDrawable(context.resources, bitmap)
     }
 
-    @SuppressLint("DefaultLocale")
+    fun createUserMarker(context: Context, mapView: MapView, position: GeoPoint): Marker {
+        return Marker(mapView).apply {
+            this.position = position
+            title = "Tvoja lokacija"
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            icon = createBlueCircleIcon(context)
+        }
+    }
+
     fun createInstitutionMarker(
         context: Context,
         mapView: MapView,
-        institution: Element,
+        element: Element,
         userLocation: GeoPoint?,
         onNavigateClick: (GeoPoint) -> Unit,
         onInfoClick: (Element) -> Unit
     ): Marker? {
-        val instLat = institution.lat ?: institution.center?.lat ?: return null
-        val instLon = institution.lon ?: institution.center?.lon ?: return null
+        val lat = element.lat ?: element.center?.lat ?: return null
+        val lon = element.lon ?: element.center?.lon ?: return null
+        val position = GeoPoint(lat, lon)
 
-        val marker = Marker(mapView)
-        marker.position = GeoPoint(instLat, instLon)
-        marker.title = institution.tags?.name ?: "Zdravstvena ustanova"
-        marker.snippet = institution.tags?.amenity
-        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-        marker.relatedObject = institution
+        val marker = Marker(mapView).apply {
+            this.position = position
+            title = element.tags?.name ?: "Ustanova"
+            snippet = element.tags?.amenity ?: ""
 
-        userLocation?.let { userLoc ->
-            val distance = GeoUtils.calculateDistance(userLoc, marker.position)
-            marker.subDescription = String.format("%.1f km stran", distance / 1000)
-        }
+            if (userLocation != null) {
+                val distance = GeoUtils.calculateDistance(userLocation, position)
+                val distanceText = String.format("%.1f km", distance / 1000)
+                subDescription = distanceText
+            }
 
-        when (institution.tags?.amenity) {
-            "hospital" -> {
-                val drawable = ContextCompat.getDrawable(context, R.drawable.ic_hospital)
-                drawable?.let {
-                    val wrapped = DrawableCompat.wrap(it)
-                    DrawableCompat.setTint(wrapped, ContextCompat.getColor(context, android.R.color.holo_red_dark))
-                    marker.icon = wrapped
+            relatedObject = element
+
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+
+            icon = when (element.tags?.amenity) {
+                "hospital" -> ContextCompat.getDrawable(context, R.drawable.ic_hospital)?.apply {
+                    setTint(ContextCompat.getColor(context, android.R.color.holo_red_dark))
+                }
+                "pharmacy" -> ContextCompat.getDrawable(context, R.drawable.ic_pharmacy)?.apply {
+                    setTint(ContextCompat.getColor(context, android.R.color.holo_green_dark))
+                }
+                "clinic", "doctors" -> ContextCompat.getDrawable(context, R.drawable.ic_ylocation)?.apply {
+                    setTint(ContextCompat.getColor(context, android.R.color.black))
+                }
+                else -> ContextCompat.getDrawable(context, R.drawable.ic_ylocation)?.apply {
+                    setTint(ContextCompat.getColor(context, android.R.color.black))
                 }
             }
 
-            "pharmacy" -> {
-                val drawable = ContextCompat.getDrawable(context, R.drawable.ic_pharmacy)
-                drawable?.let {
-                    val wrapped = DrawableCompat.wrap(it)
-                    DrawableCompat.setTint(wrapped, ContextCompat.getColor(context, android.R.color.holo_green_dark))
-                    marker.icon = wrapped
-                }
-            }
-
-            else -> {
-                val drawable = ContextCompat.getDrawable(
-                    context,
-                    android.R.drawable.ic_menu_mylocation
+            setOnMarkerClickListener { clickedMarker, _ ->
+                mapView.controller.animateTo(
+                    clickedMarker.position,
+                    18.0,
+                    600L
                 )
 
-                drawable?.let {
-                    val wrapped = DrawableCompat.wrap(it)
-                    DrawableCompat.setTint(
-                        wrapped,
-                        ContextCompat.getColor(context, android.R.color.black)
-                    )
-                    marker.icon = wrapped
-                }
+                clickedMarker.showInfoWindow()
+                true
             }
-
         }
 
-        marker.infoWindow = CustomInfoWindow(mapView, context, onNavigateClick, onInfoClick)
+        marker.infoWindow = CustomInfoWindow(
+            mapView = mapView,
+            context = context,
+            onNavigateClick = onNavigateClick,
+            onInfoClick = onInfoClick
+        )
 
         return marker
     }

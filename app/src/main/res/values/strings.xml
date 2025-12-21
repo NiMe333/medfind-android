@@ -64,4 +64,22 @@
     <string name="nearby">Nearby</string>
     <string name="language">Language</string>
 
+    <!-- Notification strings -->
+    <string name="notification_title">Route Created</string>
+    <string name="notification_route_created">Route to %1$s created - Distance: %2$s</string>
+    <string name="notification_sos_title">SOS - Emergency Route</string>
+    <string name="notification_sos_route">Emergency route to %1$s - Distance: %2$s</string>
+
+    <!-- Notification action buttons -->
+    <string name="notification_action_navigate">Navigate</string>
+    <string name="notification_action_cancel">Cancel</string>
+    <string name="notification_action_view_details">View Details</string>
+
+    <!-- Map info window -->
+    <string name="more_info">More Info</string>
+
+    <!-- Institution types -->
+    <string name="pharmacy">PHARMACY</string>
+    <string name="clinic">CLINIC</string>
+    <string name="health_institution">HEALTH INSTITUTION</string>
 </resources>

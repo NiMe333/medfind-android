@@ -126,13 +126,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 addUserMarker(viewModel.userLocation!!)
 
                 if (viewModel.institutions != null) {
-                    Log.d("HomeFragment", "Ponovno risanje ${viewModel.institutions!!.size} ustanov")
                     addInstitutionMarkersFromCache(viewModel.institutions!!)
                 }
 
                 if (viewModel.routePoints != null) {
-                    Log.d("HomeFragment", "Obnavljam pot z ${viewModel.routePoints!!.size} točkami")
-
                     val newPolyline = Polyline().apply {
                         outlinePaint.color = Color.RED
                         outlinePaint.strokeWidth = 8f
@@ -195,21 +192,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             drawRouteTo(institution)
         } else {
             pendingInstitution = institution
-            Log.d("HomeFragment", "Lokacija še ni na voljo, čakam...")
-            Toast.makeText(
-                requireContext(),
-                "Čakam na lokacijo...",
-                Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(requireContext(), "Čakam na lokacijo...", Toast.LENGTH_SHORT).show()
         }
 
         mapView.invalidate()
-
-        Toast.makeText(
-            requireContext(),
-            "Navigacija do ${institution.name}",
-            Toast.LENGTH_SHORT
-        ).show()
+        Toast.makeText(requireContext(), "Navigacija do ${institution.name}", Toast.LENGTH_SHORT).show()
     }
 
     private fun drawRouteTo(institution: Institution) {
@@ -230,14 +217,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                             outlinePaint.strokeWidth = 8f
                         }
 
-                        route.forEach { point ->
-                            polyline.addPoint(point)
-                        }
+                        route.forEach { point -> polyline.addPoint(point) }
 
                         viewModel.routePolyline = polyline
                         viewModel.routePoints = route
                         mapView.overlays.add(polyline)
                         mapView.invalidate()
+
+                        NotificationHelper.showNavigationNotification(
+                            requireContext(), institution, userLoc.latitude, userLoc.longitude
+                        )
 
                     } else {
                         val polyline = Polyline().apply {
@@ -255,18 +244,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         mapView.overlays.add(polyline)
                         mapView.invalidate()
 
-                        Toast.makeText(
-                            requireContext(),
-                            "Prikazana je direktna razdalja",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        NotificationHelper.showNavigationNotification(
+                            requireContext(), institution, userLoc.latitude, userLoc.longitude
+                        )
+
+                        Toast.makeText(requireContext(), "Prikazana je direktna razdalja", Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Napaka pri izračunu poti",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(requireContext(), "Napaka pri izračunu poti", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -296,8 +281,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val nearest = hospitals.minByOrNull { hospital ->
             val hospLat = hospital.lat ?: hospital.center?.lat ?: return@minByOrNull Double.MAX_VALUE
             val hospLon = hospital.lon ?: hospital.center?.lon ?: return@minByOrNull Double.MAX_VALUE
-            val hospLocation = GeoPoint(hospLat, hospLon)
-            GeoUtils.calculateDistance(userLoc, hospLocation)
+            GeoUtils.calculateDistance(userLoc, GeoPoint(hospLat, hospLon))
         }
 
         if (nearest != null) {
@@ -331,9 +315,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     outlinePaint.strokeWidth = 8f
                 }
 
-                route.forEach { point ->
-                    polyline.addPoint(point)
-                }
+                route.forEach { point -> polyline.addPoint(point) }
 
                 viewModel.routePolyline = polyline
                 viewModel.routePoints = route
@@ -341,12 +323,35 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                 mapView.overlays.add(polyline)
                 mapView.invalidate()
+
+                // POPRAVLJEN DEL - uporabi novo funkcijo z isSOS flag
+                viewModel.nearestHospital?.let { hospital ->
+                    val institutionObj = elementToInstitution(hospital)
+                    NotificationHelper.showNavigationNotification(
+                        requireContext(),
+                        institutionObj,
+                        from.latitude,
+                        from.longitude,
+                        isSOS = true  // ✅ Pomembno: to je SOS klic
+                    )
+                }
             } else {
                 drawDirectLine(from, to)
+
+                // POPRAVLJEN DEL - uporabi novo funkcijo z isSOS flag
+                viewModel.nearestHospital?.let { hospital ->
+                    val institutionObj = elementToInstitution(hospital)
+                    NotificationHelper.showNavigationNotification(
+                        requireContext(),
+                        institutionObj,
+                        from.latitude,
+                        from.longitude,
+                        isSOS = true  // ✅ Pomembno: to je SOS klic
+                    )
+                }
             }
         }
     }
-
     private fun drawDirectLine(from: GeoPoint, to: GeoPoint) {
         viewModel.routePolyline?.let { mapView.overlays.remove(it) }
 
@@ -395,7 +400,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun addUserMarker(point: GeoPoint) {
         mapView.overlays.removeAll { it is Marker && it.title == "Tvoja lokacija" }
-
         val marker = MapUtils.createUserMarker(requireContext(), mapView, point)
         mapView.overlays.add(0, marker)
         mapView.invalidate()
@@ -434,11 +438,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     viewModel.userLocation?.let { userLoc ->
                         drawRouteToHospital(userLoc, position)
                         mapView.controller.animateTo(position, 18.0, 1500L)
-                        Toast.makeText(
-                            requireContext(),
-                            "Navigacija do ${inst.tags?.name}",
-                            Toast.LENGTH_SHORT
-                        ).show()
                     }
                 },
                 onInfoClick = { element ->
@@ -467,9 +466,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         tags?.phone?.let { phones.add(it) }
         tags?.contactPhone?.let { if (!phones.contains(it)) phones.add(it) }
 
-        val email = tags?.contactEmail ?: tags?.email
-        val website = tags?.contactWebsite ?: tags?.website
-
         return Institution(
             name = tags?.name ?: "Neznana ustanova",
             address = address,
@@ -477,8 +473,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             longitude = instLon,
             amenity = tags?.amenity,
             phones = phones,
-            email = email,
-            website = website,
+            email = tags?.contactEmail ?: tags?.email,
+            website = tags?.contactWebsite ?: tags?.website,
             openingHours = tags?.opening_hours,
             emergency = tags?.emergency,
             healthcare = tags?.healthcare,
@@ -493,11 +489,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val parts = mutableListOf<String>()
 
         tags.street?.let { street ->
-            val address = if (tags.houseNumber != null) {
-                "$street ${tags.houseNumber}"
-            } else {
-                street
-            }
+            val address = if (tags.houseNumber != null) "$street ${tags.houseNumber}" else street
             parts.add(address)
         }
 
@@ -508,11 +500,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         cityPart?.let { parts.add(it) }
 
-        return if (parts.isNotEmpty()) {
-            parts.joinToString(", ")
-        } else {
-            tags.name ?: "Naslov ni na voljo"
-        }
+        return if (parts.isNotEmpty()) parts.joinToString(", ") else tags.name ?: "Naslov ni na voljo"
     }
 
     private fun openInstituteFragment(institution: Institution) {
@@ -524,10 +512,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
-        findNavController().navigate(
-            R.id.action_homeFragment_to_instituteFragment,
-            bundle
-        )
+        findNavController().navigate(R.id.action_homeFragment_to_instituteFragment, bundle)
     }
 
     private fun loadHealthInstitutions(lat: Double, lon: Double, radius: Double) {
@@ -555,7 +540,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 healthRepo.fetchInstitutionsNearby(lat, lon, radius)
             }
 
-            Log.d("HomeFragment", "Pridobljenih ${elements.size} ustanov")
             viewModel.institutions = elements
 
             val institutionsList = elements.map { elementToInstitution(it) }

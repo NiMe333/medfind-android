@@ -23,7 +23,7 @@
             android:id="@+id/ivInstitutionIcon"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:padding="8dp"
+            android:padding="5dp"
             android:src="@drawable/ic_hospital"
             android:contentDescription="@string/institution_icon"
             app:tint="?attr/colorPrimary"

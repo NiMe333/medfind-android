@@ -13,7 +13,6 @@ class MyApplication : Application() {
         var notificationsEnabled: Boolean = false
         var darkModeEnabled: Boolean = false
 
-        // Konstante za SharedPreferences
         const val PREFS_NAME = "app_settings"
         const val KEY_NOTIFICATIONS = "notifications_enabled"
         const val KEY_DARK_MODE = "dark_mode_enabled"
@@ -26,6 +25,8 @@ class MyApplication : Application() {
         loadLanguagePreference()
         loadAllSettings()
 
+        NotificationHelper.createNotificationChannel(this)
+
         Configuration.getInstance().load(
             applicationContext,
             PreferenceManager.getDefaultSharedPreferences(applicationContext)
@@ -36,6 +37,7 @@ class MyApplication : Application() {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         notificationsEnabled = prefs.getBoolean(KEY_NOTIFICATIONS, false)
+
         darkModeEnabled = prefs.getBoolean(KEY_DARK_MODE, false)
 
         if (darkModeEnabled) {

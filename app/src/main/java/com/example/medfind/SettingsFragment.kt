@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import com.example.medfind.databinding.FragmentSettingsBinding
 import androidx.core.content.edit
 import androidx.core.content.ContextCompat
-import java.util.Locale
 
 class SettingsFragment : Fragment() {
 

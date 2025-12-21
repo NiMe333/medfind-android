@@ -65,4 +65,21 @@
     <string name="nearby">V bližini</string>
     <string name="language">Jezik</string>
 
+    <!-- Notification strings -->
+    <string name="notification_title">Pot ustvarjena</string>
+    <string name="notification_route_created">Pot do %1$s ustvarjena - Razdalja: %2$s</string>
+    <string name="notification_sos_title">SOS - Nujna pot</string>
+    <string name="notification_sos_route">Nujna pot do %1$s - Razdalja: %2$s</string>
+
+    <!-- Notification action buttons -->
+    <string name="notification_action_navigate">Navigiraj</string>
+    <string name="notification_action_cancel">Prekliči</string>
+    <string name="notification_action_view_details">Podrobnosti</string>
+
+    <!-- Map info window -->
+    <string name="more_info">Več info</string>
+
+    <string name="pharmacy">LEKARNA</string>
+    <string name="clinic">AMBULANTA</string>
+    <string name="health_institution">ZDRAVSTVENA USTANOVA</string>
 </resources>
