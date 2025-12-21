@@ -2,6 +2,7 @@ package com.example.medfind
 
 import com.squareup.moshi.Json
 
+// Modelni razredi za delo z Overpass API
 data class OverpassResponse(val elements: List<Element>)
 
 data class Element(
@@ -31,4 +32,11 @@ data class Tags(
     val emergency: String?,
     val healthcare: String?,
     @Json(name = "healthcare:speciality") val speciality: String?
+)
+data class OSRMResponse(val routes: List<Route>?)
+
+data class Route(
+    val geometry: String?,
+    val distance: Double?,
+    val duration: Double?
 )

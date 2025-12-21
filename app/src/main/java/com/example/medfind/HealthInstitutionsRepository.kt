@@ -9,9 +9,9 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.net.SocketTimeoutException
 
+// Skrbi za pridobivanje podatkov iz OSM Overpass API-ja
 class HealthInstitutionsRepository(private val client: OkHttpClient) {
-
-    private val overpassServers = listOf(
+    private val overpassServers = listOf( // Fallback strežniki
         "https://overpass.kumi.systems/api/interpreter",
         "https://overpass-api.de/api/interpreter",
         "https://overpass.openstreetmap.fr/api/interpreter"
@@ -20,6 +20,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
     private val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
     private val adapter = moshi.adapter(OverpassResponse::class.java)
 
+    // Pridobimo vejavne podatke
     fun fetchInstitutionsNearby(lat: Double, lon: Double, radius: Double): List<Element> {
         var attempts = 0
         val maxAttempts = overpassServers.size * 2 // 6 poskusov skupaj
@@ -49,8 +50,6 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
 
                 val body = query.toRequestBody("text/plain".toMediaType())
 
-                Log.d("HealthRepo", "Poskus ${attempts + 1}/$maxAttempts - strežnik: $currentServer")
-
                 val request = Request.Builder()
                     .url(currentServer)
                     .post(body)
@@ -61,7 +60,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                 client.newCall(request).execute().use { response ->
                     val duration = System.currentTimeMillis() - startTime
 
-                    // Posebno ravnanje z različnimi napakami
+                    // Ravnanje z napakami
                     when {
                         response.code == 504 || response.code == 503 -> {
                             Log.w("HealthRepo", "Strežnik preobremenjen (${response.code}) na $currentServer po ${duration}ms")
@@ -105,6 +104,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                         return@use
                     }
 
+                    // Deserializacija iz JSON v kotlin objekt
                     val result = adapter.fromJson(json)
                     if (result == null) {
                         Log.e("HealthRepo", "Napaka pri parsanju JSON z $currentServer")
@@ -115,8 +115,6 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                         }
                         return@use
                     }
-
-                    Log.d("HealthRepo", "✓ Uspešno: ${result.elements.size} ustanov v ${duration}ms z $currentServer")
                     return result.elements
                 }
 

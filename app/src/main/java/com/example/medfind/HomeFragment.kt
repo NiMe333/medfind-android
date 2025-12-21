@@ -9,7 +9,9 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -18,29 +20,28 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.example.lib.Institution
-import com.google.android.material.button.MaterialButton
+import com.example.medfind.databinding.FragmentHomeBinding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.util.concurrent.TimeUnit
 
-class HomeFragment : Fragment(R.layout.fragment_home) {
+class HomeFragment : Fragment() {
 
-    private lateinit var mapView: MapView
+    private var _binding: FragmentHomeBinding? = null
+    private val binding get() = _binding!!
+
     private lateinit var locationManager: LocationManager
-    private lateinit var sosFab: MaterialButton
     private lateinit var cacheManager: InstitutionCacheManager
-
     private val radiusMeters = 3000.0
-    private val MIN_DISTANCE_CHANGE = 100.0
-
+    private val MIN_DISTANCE_CHANGE = 50.0
     private val viewModel: HomeViewModel by viewModels()
 
     private val client = OkHttpClient.Builder()
@@ -53,22 +54,25 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private val routingRepo = RoutingRepository(client)
 
     private var pendingInstitution: Institution? = null
+    private var loadingJob: Job? = null // Sledenje trenutnemu API klicu
+    private var isLoadingInstitutions = false // Flag za preprečitev prekrivanja klicev
 
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
             val newLocation = GeoPoint(location.latitude, location.longitude)
 
+            Log.d("HomeFragment", "Location changed: ${location.latitude}, ${location.longitude}")
+
             if (viewModel.userLocation == null ||
                 GeoUtils.calculateDistance(viewModel.userLocation!!, newLocation) > MIN_DISTANCE_CHANGE
             ) {
-
                 val wasNull = viewModel.userLocation == null
                 viewModel.userLocation = newLocation
 
-                mapView.controller.animateTo(newLocation, 18.0, 1000L)
+                binding.mapView.controller.animateTo(newLocation, 18.0, 1000L)
                 viewModel.zoomLevel = 18.0
 
-                mapView.post {
+                binding.mapView.post {
                     updateUserMarker(newLocation)
                 }
 
@@ -77,97 +81,101 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     pendingInstitution = null
                 }
 
-                loadHealthInstitutions(location.latitude, location.longitude, radiusMeters)
+                // Prekliči prejšnji API klic če še teče
+                loadingJob?.cancel()
+
+                loadingJob = lifecycleScope.launch {
+                    kotlinx.coroutines.delay(500) // Počakaj 500ms
+                    loadHealthInstitutions(location.latitude, location.longitude, radiusMeters)
+                }
             }
         }
 
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-        override fun onProviderEnabled(provider: String) {}
-        override fun onProviderDisabled(provider: String) {}
+        override fun onProviderEnabled(provider: String) {
+            Log.d("HomeFragment", "Location provider enabled: $provider")
+        }
+        override fun onProviderDisabled(provider: String) {
+            Log.w("HomeFragment", "Location provider disabled: $provider")
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mapView = view.findViewById(R.id.mapView)
-        sosFab = view.findViewById(R.id.sosFab)
         cacheManager = InstitutionCacheManager(requireContext())
-
-        mapView.overlays.clear()
 
         Configuration.getInstance().load(
             requireContext(),
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext())
         )
-        mapView.setTileSource(TileSourceFactory.MAPNIK)
-        mapView.setMultiTouchControls(true)
+        binding.mapView.setTileSource(TileSourceFactory.MAPNIK)
+        binding.mapView.setMultiTouchControls(true)
 
         locationManager = requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-        sosFab.setOnClickListener {
+        binding.sosFab.setOnClickListener {
             handleSOSClick()
         }
 
         val shouldNavigate = arguments?.getBoolean("navigateToInstitution", false) ?: false
-        val institution = arguments?.getSerializable("institution") as? Institution
+        val institution = arguments?.getSerializable("institution", Institution::class.java)
 
         if (shouldNavigate && institution != null) {
             arguments?.clear()
 
-            mapView.post {
+            binding.mapView.post {
                 handleInstitutionNavigation(institution)
             }
         } else if (viewModel.userLocation != null) {
-            mapView.controller.setZoom(viewModel.zoomLevel)
-            mapView.controller.setCenter(viewModel.userLocation)
+            binding.mapView.controller.setZoom(viewModel.zoomLevel)
+            binding.mapView.controller.setCenter(viewModel.userLocation)
 
-            mapView.post {
-                mapView.overlays.clear()
-                addUserMarker(viewModel.userLocation!!)
-
-                if (viewModel.institutions != null) {
-                    addInstitutionMarkersFromCache(viewModel.institutions!!)
-                }
-
-                if (viewModel.routePoints != null) {
-                    val newPolyline = Polyline().apply {
-                        outlinePaint.color = Color.RED
-                        outlinePaint.strokeWidth = 8f
-
-                        if (viewModel.routePoints!!.size == 2) {
-                            outlinePaint.setPathEffect(
-                                android.graphics.DashPathEffect(floatArrayOf(20f, 10f), 0f)
-                            )
-                        }
-                    }
-
-                    viewModel.routePoints!!.forEach { point ->
-                        newPolyline.addPoint(point)
-                    }
-
-                    viewModel.routePolyline = newPolyline
-                    mapView.overlays.add(newPolyline)
-                }
-
-                mapView.invalidate()
+            binding.mapView.post {
+                restoreMapState()
             }
         } else {
-            mapView.controller.setZoom(7.0)
-            mapView.controller.setCenter(GeoPoint(46.1512, 14.9955))
-            mapView.invalidate()
+            binding.mapView.controller.setZoom(7.0)
+            binding.mapView.controller.setCenter(GeoPoint(46.1512, 14.9955))
+            binding.mapView.invalidate()
         }
 
         startLocationUpdates()
     }
 
+    private fun restoreMapState() {
+        binding.mapView.overlays.clear()
+
+        viewModel.userLocation?.let { addUserMarker(it) }
+
+        viewModel.institutions?.let { institutions ->
+            addInstitutionMarkersFromCache(institutions)
+        }
+
+        viewModel.routePolyline?.let { polyline ->
+            binding.mapView.overlays.add(polyline)
+        }
+
+        binding.mapView.invalidate()
+    }
+
     private fun handleInstitutionNavigation(institution: Institution) {
         val institutionLocation = GeoPoint(institution.latitude, institution.longitude)
-        mapView.controller.setZoom(17.0)
-        mapView.controller.setCenter(institutionLocation)
+        binding.mapView.controller.setZoom(17.0)
+        binding.mapView.controller.setCenter(institutionLocation)
 
-        mapView.overlays.clear()
+        binding.mapView.overlays.clear()
 
-        val marker = Marker(mapView)
+        val marker = Marker(binding.mapView)
         marker.position = institutionLocation
         marker.title = institution.name
         marker.snippet = institution.address
@@ -185,18 +193,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
-        mapView.overlays.add(marker)
+        binding.mapView.overlays.add(marker)
 
         if (viewModel.userLocation != null) {
             addUserMarker(viewModel.userLocation!!)
             drawRouteTo(institution)
         } else {
             pendingInstitution = institution
-            Toast.makeText(requireContext(), "Čakam na lokacijo...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Waiting for location...", Toast.LENGTH_SHORT).show()
         }
 
-        mapView.invalidate()
-        Toast.makeText(requireContext(), "Navigacija do ${institution.name}", Toast.LENGTH_SHORT).show()
+        binding.mapView.invalidate()
+        Toast.makeText(requireContext(), "Navigation to ${institution.name}", Toast.LENGTH_SHORT).show()
     }
 
     private fun drawRouteTo(institution: Institution) {
@@ -209,8 +217,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         routingRepo.fetchRoute(userLoc, institutionLocation)
                     }
 
+                    if (!isAdded || _binding == null) return@launch
+
                     if (route != null && route.isNotEmpty()) {
-                        viewModel.routePolyline?.let { mapView.overlays.remove(it) }
+                        viewModel.routePolyline?.let { binding.mapView.overlays.remove(it) }
 
                         val polyline = Polyline().apply {
                             outlinePaint.color = Color.RED
@@ -221,8 +231,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                         viewModel.routePolyline = polyline
                         viewModel.routePoints = route
-                        mapView.overlays.add(polyline)
-                        mapView.invalidate()
+                        binding.mapView.overlays.add(polyline)
+                        binding.mapView.invalidate()
 
                         NotificationHelper.showNavigationNotification(
                             requireContext(), institution, userLoc.latitude, userLoc.longitude
@@ -241,17 +251,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
                         viewModel.routePolyline = polyline
                         viewModel.routePoints = listOf(userLoc, institutionLocation)
-                        mapView.overlays.add(polyline)
-                        mapView.invalidate()
+                        binding.mapView.overlays.add(polyline)
+                        binding.mapView.invalidate()
 
                         NotificationHelper.showNavigationNotification(
                             requireContext(), institution, userLoc.latitude, userLoc.longitude
                         )
-
-                        Toast.makeText(requireContext(), "Prikazana je direktna razdalja", Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(requireContext(), "Napaka pri izračunu poti", Toast.LENGTH_SHORT).show()
+                    Log.e("HomeFragment", "Error loading route", e)
+                    if (isAdded && _binding != null) {
+                        Toast.makeText(requireContext(), "Error loading route", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -262,19 +273,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val institutions = viewModel.institutions
 
         if (userLoc == null) {
-            Toast.makeText(requireContext(), "Čakam na lokacijo...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Waiting for location...", Toast.LENGTH_SHORT).show()
             return
         }
 
         if (institutions.isNullOrEmpty()) {
-            Toast.makeText(requireContext(), "Nalagam ustanove...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Loading institutions...", Toast.LENGTH_SHORT).show()
             return
         }
 
         val hospitals = institutions.filter { it.tags?.amenity == "hospital" }
 
         if (hospitals.isEmpty()) {
-            Toast.makeText(requireContext(), "Ni najdenih bolnišnic v bližini", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "There are no hospitals nearby", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -292,12 +303,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
             Toast.makeText(
                 requireContext(),
-                "Najbližja: ${nearest.tags?.name ?: "Bolnišnica"} (${String.format("%.1f", distance / 1000)}km)",
+                "Nearest: ${nearest.tags?.name ?: "Hospital"} (${String.format("%.1f", distance / 1000)}km)",
                 Toast.LENGTH_LONG
             ).show()
 
             drawRouteToHospital(userLoc, GeoPoint(hospLat, hospLon))
-            mapView.controller.animateTo(GeoPoint(hospLat, hospLon), 17.0, 1500L)
+            binding.mapView.controller.animateTo(GeoPoint(hospLat, hospLon), 17.0, 1500L)
         }
     }
 
@@ -307,8 +318,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 routingRepo.fetchRoute(from, to)
             }
 
+            if (!isAdded || _binding == null) return@launch
+
             if (route != null) {
-                viewModel.routePolyline?.let { mapView.overlays.remove(it) }
+                viewModel.routePolyline?.let { binding.mapView.overlays.remove(it) }
 
                 val polyline = Polyline().apply {
                     outlinePaint.color = Color.RED
@@ -321,10 +334,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 viewModel.routePoints = route
                 viewModel.destinationPoint = to
 
-                mapView.overlays.add(polyline)
-                mapView.invalidate()
+                binding.mapView.overlays.add(polyline)
+                binding.mapView.invalidate()
 
-                // POPRAVLJEN DEL - uporabi novo funkcijo z isSOS flag
                 viewModel.nearestHospital?.let { hospital ->
                     val institutionObj = elementToInstitution(hospital)
                     NotificationHelper.showNavigationNotification(
@@ -332,13 +344,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         institutionObj,
                         from.latitude,
                         from.longitude,
-                        isSOS = true  // ✅ Pomembno: to je SOS klic
+                        isSOS = true
                     )
                 }
             } else {
                 drawDirectLine(from, to)
 
-                // POPRAVLJEN DEL - uporabi novo funkcijo z isSOS flag
                 viewModel.nearestHospital?.let { hospital ->
                     val institutionObj = elementToInstitution(hospital)
                     NotificationHelper.showNavigationNotification(
@@ -346,14 +357,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                         institutionObj,
                         from.latitude,
                         from.longitude,
-                        isSOS = true  // ✅ Pomembno: to je SOS klic
+                        isSOS = true
                     )
                 }
             }
         }
     }
+
     private fun drawDirectLine(from: GeoPoint, to: GeoPoint) {
-        viewModel.routePolyline?.let { mapView.overlays.remove(it) }
+        viewModel.routePolyline?.let { binding.mapView.overlays.remove(it) }
 
         val polyline = Polyline().apply {
             outlinePaint.color = Color.RED
@@ -368,8 +380,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewModel.routePoints = listOf(from, to)
         viewModel.destinationPoint = to
 
-        mapView.overlays.add(polyline)
-        mapView.invalidate()
+        binding.mapView.overlays.add(polyline)
+        binding.mapView.invalidate()
     }
 
     private fun startLocationUpdates() {
@@ -399,44 +411,70 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun addUserMarker(point: GeoPoint) {
-        mapView.overlays.removeAll { it is Marker && it.title == "Tvoja lokacija" }
-        val marker = MapUtils.createUserMarker(requireContext(), mapView, point)
-        mapView.overlays.add(0, marker)
-        mapView.invalidate()
+        // Odstrani samo user marker, ne vseh markerjev
+        binding.mapView.overlays.removeAll {
+            it is Marker && it.title == context?.getString(R.string.my_location)
+        }
+
+        val marker = MapUtils.createUserMarker(requireContext(), binding.mapView, point)
+        marker.title = context?.getString(R.string.my_location)
+
+        marker.setOnMarkerClickListener { clickedMarker, _ ->
+            clickedMarker.showInfoWindow()
+
+            val infoWindowView = clickedMarker.infoWindow?.view
+            infoWindowView?.post {
+                infoWindowView.background = ContextCompat.getDrawable(
+                    requireContext(),
+                    R.drawable.custom_bubble_background
+                )
+                infoWindowView.setPadding(32, 20, 32, 20)
+            }
+            true
+        }
+
+        // Dodaj na začetek, da je pod ostalimi markerji
+        binding.mapView.overlays.add(0, marker)
+        binding.mapView.invalidate()
     }
 
     private fun updateUserMarker(point: GeoPoint) {
-        mapView.overlays.removeAll { it is Marker && it.title == "Tvoja lokacija" }
+        binding.mapView.overlays.removeAll {
+            it is Marker && it.title == context?.getString(R.string.my_location)
+        }
 
         addUserMarker(point)
-
         if (viewModel.institutions != null) {
-            val hasInstitutionMarkers = mapView.overlays.any {
-                it is Marker && it.title != "Tvoja lokacija"
+            val hasInstitutionMarkers = binding.mapView.overlays.any {
+                it is Marker && it.title != context?.getString(R.string.my_location)
             }
 
             if (!hasInstitutionMarkers) {
+                Log.w("HomeFragment", "Institution markers missing, re-adding from cache")
                 addInstitutionMarkersFromCache(viewModel.institutions!!)
             }
         }
 
-        if (viewModel.routePolyline != null && !mapView.overlays.contains(viewModel.routePolyline)) {
-            mapView.overlays.add(viewModel.routePolyline)
+        // Obdrži route če obstaja
+        if (viewModel.routePolyline != null && !binding.mapView.overlays.contains(viewModel.routePolyline)) {
+            binding.mapView.overlays.add(viewModel.routePolyline)
         }
 
-        mapView.invalidate()
+        binding.mapView.invalidate()
     }
 
     private fun addInstitutionMarkers(institutions: List<Element>) {
+        Log.d("HomeFragment", "Adding ${institutions.size} institution markers")
+
+        var addedCount = 0
         institutions.forEach { inst ->
             val marker = MapUtils.createInstitutionMarker(
                 requireContext(),
-                mapView,
+                binding.mapView,
                 inst,
                 viewModel.userLocation,
                 onNavigateClick = { position ->
                     viewModel.userLocation?.let { userLoc ->
-                        // Generiraj notifikacijo
                         val institution = elementToInstitution(inst)
                         NotificationHelper.showNavigationNotification(
                             requireContext(),
@@ -446,9 +484,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                             isSOS = false
                         )
 
-                        // Nariši pot
                         drawRouteToHospital(userLoc, position)
-                        mapView.controller.animateTo(position, 18.0, 1500L)
+                        binding.mapView.controller.animateTo(position, 18.0, 1500L)
                     }
                 },
                 onInfoClick = { element ->
@@ -457,9 +494,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
             )
 
-            marker?.let { mapView.overlays.add(it) }
+            marker?.let {
+                binding.mapView.overlays.add(it)
+                addedCount++
+            }
         }
-        mapView.invalidate()
+
+        Log.d("HomeFragment", "Successfully added $addedCount markers")
+        binding.mapView.invalidate()
     }
 
     private fun addInstitutionMarkersFromCache(institutions: List<Element>) {
@@ -477,7 +519,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         tags?.phone?.let { phones.add(it) }
         tags?.contactPhone?.let { if (!phones.contains(it)) phones.add(it) }
 
+        val institutionId = "${element.id}_${tags?.name?.hashCode() ?: 0}"
+
         return Institution(
+            id = institutionId,
             name = tags?.name ?: "Neznana ustanova",
             address = address,
             latitude = instLat,
@@ -495,7 +540,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun buildAddress(tags: Tags?): String {
-        if (tags == null) return "Naslov ni na voljo"
+        if (tags == null) return getString(R.string.address_not_available)
 
         val parts = mutableListOf<String>()
 
@@ -511,7 +556,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         cityPart?.let { parts.add(it) }
 
-        return if (parts.isNotEmpty()) parts.joinToString(", ") else tags.name ?: "Naslov ni na voljo"
+        return if (parts.isNotEmpty()) {
+            parts.joinToString(", ")
+        } else {
+            tags.name ?: getString(R.string.address_not_available)
+        }
     }
 
     private fun openInstituteFragment(institution: Institution) {
@@ -522,48 +571,98 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 putDouble("userLon", it.longitude)
             }
         }
-
         findNavController().navigate(R.id.action_homeFragment_to_instituteFragment, bundle)
     }
 
     private fun loadHealthInstitutions(lat: Double, lon: Double, radius: Double) {
-        if (cacheManager.isCacheValid(lat, lon)) {
+        // Preveri če že poteka nalaganje
+        if (isLoadingInstitutions) {
+            Log.d("HomeFragment", "Already loading institutions, skipping...")
+            return
+        }
+
+        Log.d("HomeFragment", "Loading institutions for location: $lat, $lon")
+
+        // Preveri cache
+        val shouldUseCache = cacheManager.isCacheValid(lat, lon)
+
+        if (shouldUseCache) {
             val cachedInstitutions = cacheManager.loadFromCache()
-            if (cachedInstitutions != null) {
+            if (cachedInstitutions != null && cachedInstitutions.isNotEmpty()) {
+                Log.d("HomeFragment", "Using cache with ${cachedInstitutions.size} institutions")
                 val elements = institutionsToElements(cachedInstitutions)
                 viewModel.institutions = elements
 
-                mapView.post {
-                    mapView.overlays.clear()
-                    addUserMarker(GeoPoint(lat, lon))
+                binding.mapView.post {
+                    val userMarker = binding.mapView.overlays.find {
+                        it is Marker && it.title == context?.getString(R.string.my_location)
+                    }
+
+                    // Odstrani samo institution markerje
+                    binding.mapView.overlays.removeAll {
+                        it is Marker && it.title != context?.getString(R.string.my_location)
+                    }
+
                     addInstitutionMarkersFromCache(elements)
 
-                    if (viewModel.routePolyline != null) {
-                        mapView.overlays.add(viewModel.routePolyline)
+                    if (viewModel.routePolyline != null && !binding.mapView.overlays.contains(viewModel.routePolyline)) {
+                        binding.mapView.overlays.add(viewModel.routePolyline)
                     }
                 }
                 return
             }
         }
 
+        isLoadingInstitutions = true
+
         lifecycleScope.launch {
-            val elements = withContext(Dispatchers.IO) {
-                healthRepo.fetchInstitutionsNearby(lat, lon, radius)
-            }
-
-            viewModel.institutions = elements
-
-            val institutionsList = elements.map { elementToInstitution(it) }
-            cacheManager.saveToCache(lat, lon, institutionsList)
-
-            mapView.post {
-                mapView.overlays.clear()
-                addUserMarker(GeoPoint(lat, lon))
-                addInstitutionMarkers(elements)
-
-                if (viewModel.routePolyline != null) {
-                    mapView.overlays.add(viewModel.routePolyline)
+            try {
+                Log.d("HomeFragment", "Fetching institutions from API...")
+                val elements = withContext(Dispatchers.IO) {
+                    healthRepo.fetchInstitutionsNearby(lat, lon, radius)
                 }
+
+                if (!isAdded || _binding == null) {
+                    isLoadingInstitutions = false
+                    return@launch
+                }
+
+                Log.d("HomeFragment", "Received ${elements.size} institutions from API")
+                viewModel.institutions = elements
+
+                val institutionsList = elements.map { elementToInstitution(it) }
+                cacheManager.saveToCache(lat, lon, institutionsList)
+
+                binding.mapView.post {
+                    // Ohrani user marker in route
+                    val userMarker = binding.mapView.overlays.find {
+                        it is Marker && it.title == context?.getString(R.string.my_location)
+                    }
+                    val currentRoute = viewModel.routePolyline
+
+                    binding.mapView.overlays.removeAll {
+                        it is Marker && it.title != context?.getString(R.string.my_location)
+                    }
+
+                    if (userMarker == null && viewModel.userLocation != null) {
+                        addUserMarker(viewModel.userLocation!!)
+                    }
+
+                    addInstitutionMarkers(elements)
+
+                    if (currentRoute != null && !binding.mapView.overlays.contains(currentRoute)) {
+                        binding.mapView.overlays.add(currentRoute)
+                    }
+
+                    binding.mapView.invalidate()
+                }
+            } catch (e: Exception) {
+                Log.e("HomeFragment", "Error loading institutions", e)
+                if (isAdded && _binding != null) {
+                    Toast.makeText(requireContext(), "Error loading institutions", Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                isLoadingInstitutions = false
             }
         }
     }
@@ -599,7 +698,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onResume() {
         super.onResume()
-        mapView.onResume()
+        binding.mapView.onResume()
         if (viewModel.userLocation != null) {
             startLocationUpdates()
         }
@@ -607,15 +706,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onPause() {
         stopLocationUpdates()
-        mapView.onPause()
+        loadingJob?.cancel() // Prekliči API klic ko se fragment pausira
+        binding.mapView.onPause()
         super.onPause()
     }
 
     override fun onDestroyView() {
         stopLocationUpdates()
-        mapView.overlays.clear()
+        loadingJob?.cancel()
+        binding.mapView.overlays.clear()
         viewModel.routePolyline = null
-        mapView.onDetach()
+        binding.mapView.onDetach()
+        _binding = null
         super.onDestroyView()
     }
 }

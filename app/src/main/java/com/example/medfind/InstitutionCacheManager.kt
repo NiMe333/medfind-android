@@ -8,6 +8,7 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import org.osmdroid.util.GeoPoint
 import java.io.File
 
+// Data class za shranjevanje podatkov v cache
 data class CachedData(
     val latitude: Double,
     val longitude: Double,
@@ -15,6 +16,7 @@ data class CachedData(
     val institutions: List<Institution>
 )
 
+// Upravljalec cache-a
 class InstitutionCacheManager(private val context: Context) {
 
     private val cacheFile = File(context.filesDir, "institutions_cache.json")
@@ -39,7 +41,7 @@ class InstitutionCacheManager(private val context: Context) {
             val json = adapter.toJson(cachedData)
             cacheFile.writeText(json)
         } catch (e: Exception) {
-            Log.e("CacheManager", "Napaka pri shranjevanju v cache", e)
+            Log.e("CacheManager", "Error saving to cache", e)
         }
     }
 
@@ -67,7 +69,7 @@ class InstitutionCacheManager(private val context: Context) {
             return true
 
         } catch (e: Exception) {
-            Log.e("CacheManager", "Napaka pri preverjanju cache", e)
+            Log.e("CacheManager", "Error checking cache validity", e)
             return false
         }
     }
@@ -79,14 +81,13 @@ class InstitutionCacheManager(private val context: Context) {
             val cachedData = adapter.fromJson(json)
             return cachedData?.institutions
         } catch (e: Exception) {
-            Log.e("CacheManager", "Napaka pri nalaganju iz cache", e)
+            Log.e("CacheManager", "Error loading from cache", e)
             return null
         }
     }
     fun clearCache() {
         if (cacheFile.exists()) {
             cacheFile.delete()
-            Log.d("CacheManager", "🗑️ Cache počiščen")
         }
     }
 }

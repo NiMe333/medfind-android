@@ -23,10 +23,11 @@ class InstituteFragment : Fragment() {
     private var institution: Institution? = null
     private var userLocation: GeoPoint? = null
 
+    // Pridobi podatke iz argumentov
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        institution = arguments?.getSerializable("institution") as? Institution
+        institution = arguments?.getSerializable("institution", Institution::class.java)
 
         val userLat = arguments?.getDouble("userLat", -1.0) ?: -1.0
         val userLon = arguments?.getDouble("userLon", -1.0) ?: -1.0
@@ -36,6 +37,7 @@ class InstituteFragment : Fragment() {
         }
     }
 
+    // Layout fragment-a
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -45,6 +47,7 @@ class InstituteFragment : Fragment() {
         return binding.root
     }
 
+    // Nastavi UI in click listenerje
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -52,11 +55,12 @@ class InstituteFragment : Fragment() {
             setupUI(inst)
             setupClickListeners(inst)
         } ?: run {
-            Toast.makeText(requireContext(), "Napaka pri nalaganju podatkov", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Error loading data", Toast.LENGTH_SHORT).show()
             findNavController().navigateUp()
         }
     }
 
+    // Prikaže podatke o instituciji
     private fun setupUI(inst: Institution) {
         binding.apply {
             tvName.text = inst.name
@@ -172,7 +176,7 @@ class InstituteFragment : Fragment() {
                 } else {
                     Toast.makeText(
                         requireContext(),
-                        "Telefonska številka ni na voljo",
+                        getString(R.string.phone_not_available),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -194,6 +198,7 @@ class InstituteFragment : Fragment() {
         }
     }
 
+    // Počisti binding, da prepreči memory leak.
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

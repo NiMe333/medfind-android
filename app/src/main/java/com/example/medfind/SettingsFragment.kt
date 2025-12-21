@@ -28,11 +28,13 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Pridobimo SharedPreferences
         val prefs = requireContext().getSharedPreferences(
             MyApplication.PREFS_NAME,
             Context.MODE_PRIVATE
         )
 
+        // Nastavimo stanje switch-ov glede na SharedPreferences
         val notificationsEnabled = prefs.getBoolean(MyApplication.KEY_NOTIFICATIONS, false)
         binding.switchNotifications.isChecked = notificationsEnabled
         MyApplication.notificationsEnabled = notificationsEnabled
@@ -44,6 +46,7 @@ class SettingsFragment : Fragment() {
         val currentLanguage = prefs.getString(MyApplication.KEY_LANGUAGE, "en") ?: "en"
         updateLanguageButtons(currentLanguage)
 
+        // Logika za spremenljivke
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit { putBoolean(MyApplication.KEY_NOTIFICATIONS, isChecked) }
             MyApplication.notificationsEnabled = isChecked
@@ -63,21 +66,26 @@ class SettingsFragment : Fragment() {
             changeLanguage("sl", prefs)
         }
         binding.btnResetDeleted.setOnClickListener {
-            val editedRepo = EditedInstitutionsRepository(requireContext())
-            val cacheManager = InstitutionCacheManager(requireContext())
+            android.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.reset_changes_title)
+                .setMessage(R.string.reset_changes_message)
+                .setPositiveButton(R.string.reset_changes_positive) { _, _ ->
+                    val editedRepo = EditedInstitutionsRepository(requireContext())
+                    val cacheManager = InstitutionCacheManager(requireContext())
+                    editedRepo.clearAll()
+                    cacheManager.clearCache()
+                    AppEvents.refreshNearby.postValue(true)
 
-            editedRepo.clearDeletedInstitutions()
-            cacheManager.clearCache() // 🔥 Počisti tudi cache
-
-            // Sproži event za osvežitev
-            AppEvents.refreshNearby.postValue(true)
-
-            Toast.makeText(
-                requireContext(),
-                "Izbrisane ustanove so bile obnovljene",
-                Toast.LENGTH_SHORT
-            ).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "${getString(R.string.reset_changes_positive)} ${getString(R.string.reset_changes_done)}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                .setNegativeButton(R.string.reset_changes_negative, null)
+                .show()
         }
+
     }
 
     private fun updateLanguageButtons(currentLanguage: String) {

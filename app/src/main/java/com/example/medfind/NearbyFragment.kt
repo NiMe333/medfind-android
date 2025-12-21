@@ -25,7 +25,6 @@ import okhttp3.OkHttpClient
 import org.osmdroid.util.GeoPoint
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.cancelChildren
-import androidx.core.content.edit
 class NearbyFragment : Fragment() {
 
     private var _binding: FragmentNearbyBinding? = null
@@ -77,16 +76,13 @@ class NearbyFragment : Fragment() {
         binding.recyclerInstitutions.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerInstitutions.adapter = adapter
 
-        // 🆕 NOVO: Observer za osvežitev
+        // Observer za osvežitev
         AppEvents.refreshNearby.observe(viewLifecycleOwner) { shouldRefresh ->
             if (shouldRefresh == true) {
-                Log.d("NearbyFragment", "🔄 Prejel event za osvežitev")
-
                 currentUserLocation?.let { location ->
                     binding.progressBar.visibility = View.VISIBLE
                     loadInstitutions(location.latitude, location.longitude)
                 } ?: run {
-                    Log.d("NearbyFragment", "⚠️ Ni lokacije, fetcham na novo")
                     fetchNearbyInstitutions()
                 }
 
@@ -114,7 +110,7 @@ class NearbyFragment : Fragment() {
         )
     }
 
-    // 🆕 NOVO: Odpri fragment za urejanje
+    // Odpri fragment za urejanje
     private fun openEditFragment(institution: Institution) {
         val bundle = Bundle().apply {
             putSerializable("institution", institution)
@@ -126,7 +122,7 @@ class NearbyFragment : Fragment() {
         )
     }
 
-    // 🆕 NOVO: Izbriši ustanovo
+    // Izbriši ustanovo
     private fun deleteInstitution(institution: Institution) {
         // Označi kot izbrisano
         editedRepo.markAsDeleted(institution.id)
@@ -139,8 +135,6 @@ class NearbyFragment : Fragment() {
             getString(R.string.institution_deleted),
             Toast.LENGTH_SHORT
         ).show()
-
-        // Posodobi cache
         updateCache()
     }
 
@@ -171,9 +165,10 @@ class NearbyFragment : Fragment() {
             } else {
                 Toast.makeText(
                     requireContext(),
-                    "Dovoljenje za lokacijo je potrebno",
+                    getString(R.string.location_permission_needed),
                     Toast.LENGTH_LONG
                 ).show()
+
                 binding.progressBar.visibility = View.GONE
             }
         }
@@ -209,9 +204,10 @@ class NearbyFragment : Fragment() {
                         binding.progressBar.visibility = View.GONE
                         Toast.makeText(
                             requireContext(),
-                            "GPS je onemogočen",
+                            getString(R.string.gps_disabled),
                             Toast.LENGTH_SHORT
                         ).show()
+
                     }
                 },
                 null
@@ -226,7 +222,7 @@ class NearbyFragment : Fragment() {
         if (cacheManager.isCacheValid(lat, lon)) {
             val cachedInstitutions = cacheManager.loadFromCache()
             if (cachedInstitutions != null) {
-                // 🆕 NOVO: Združi z urejenimi in izbrisanimi
+                // Združi z urejenimi in izbrisanimi
                 val mergedInstitutions = editedRepo.mergeWithEdits(cachedInstitutions)
                 displayInstitutions(mergedInstitutions)
                 return
@@ -249,23 +245,24 @@ class NearbyFragment : Fragment() {
                     institutionsList.add(institution)
                 }
 
-                // 🆕 NOVO: Združi z urejenimi in izbrisanimi
+                // Združi z urejenimi in izbrisanimi
                 val mergedInstitutions = editedRepo.mergeWithEdits(institutionsList)
 
                 cacheManager.saveToCache(lat, lon, mergedInstitutions)
                 displayInstitutions(mergedInstitutions)
 
             } catch (e: Exception) {
-                Log.e("NearbyFragment", "Napaka pri pridobivanju ustanov", e)
+                Log.e("NearbyFragment", "Error loading institutions", e)
 
                 if (!isAdded || _binding == null) return@launch
 
                 binding.progressBar.visibility = View.GONE
                 Toast.makeText(
                     requireContext(),
-                    "Napaka pri nalaganju podatkov",
+                    getString(R.string.error_loading_data),
                     Toast.LENGTH_SHORT
                 ).show()
+
             }
         }
     }
@@ -309,11 +306,9 @@ class NearbyFragment : Fragment() {
         if (institutions.isEmpty()) {
             Toast.makeText(
                 requireContext(),
-                "Ni najdenih ustanov v bližini",
+                getString(R.string.no_institutions_nearby),
                 Toast.LENGTH_SHORT
             ).show()
-        } else {
-            Log.d("NearbyFragment", "Prikazanih ${institutions.size} ustanov")
         }
     }
 
@@ -331,12 +326,12 @@ class NearbyFragment : Fragment() {
         val email = tags?.contactEmail ?: tags?.email
         val website = tags?.contactWebsite ?: tags?.website
 
-        // 🆕 NOVO: Generiraj unikaten ID
+        // Generiraj unikaten ID
         val institutionId = "${element.id}_${tags?.name?.hashCode() ?: 0}"
 
         return Institution(
             id = institutionId,
-            name = tags?.name ?: "Neznana ustanova",
+            name = tags?.name ?: getString(R.string.unknown_institution),
             address = address,
             latitude = instLat,
             longitude = instLon,
@@ -353,7 +348,7 @@ class NearbyFragment : Fragment() {
     }
 
     private fun buildAddress(tags: Tags?): String {
-        if (tags == null) return "Naslov ni na voljo"
+        if (tags == null) return getString(R.string.address_not_available)
 
         val parts = mutableListOf<String>()
 
@@ -376,11 +371,11 @@ class NearbyFragment : Fragment() {
         return if (parts.isNotEmpty()) {
             parts.joinToString(", ")
         } else {
-            tags.name ?: "Naslov ni na voljo"
+            tags.name ?: getString(R.string.address_not_available)
         }
     }
 
-    // 🆕 NOVO: Posodobi cache z trenutnimi podatki
+    // Posodobi cache z trenutnimi podatki
     private fun updateCache() {
         currentUserLocation?.let { location ->
             cacheManager.saveToCache(

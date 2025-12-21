@@ -8,6 +8,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.infowindow.InfoWindow
 
+// Odgovoren za custom InfoWindow
 class CustomInfoWindow(
     mapView: MapView,
     private val context: Context,
@@ -19,17 +20,20 @@ class CustomInfoWindow(
     private var currentElement: Element? = null
 
     override fun onOpen(item: Any?) {
-        val marker = item as? Marker ?: return
+        if (item !is Marker) return // Če ni marker, exit
 
-        binding = CustomMarkerInfoBinding.bind(mView)
 
-        binding.infoTitle.text = marker.title ?: "Neznana ustanova"
+        binding = CustomMarkerInfoBinding.bind(mView) // Povežemo binding z layout
 
-        val amenity = marker.snippet ?: ""
+        binding.infoTitle.text = item.title ?: context.getString(R.string.unknown_facility)
+
+        val amenity = item.snippet ?: "" // Dobimo tip ustanove
+
         when (amenity) {
             "hospital" -> {
                 binding.infoIcon.setImageResource(R.drawable.ic_hospital)
-                binding.infoType.text = "BOLNIŠNICA"
+                binding.infoType.text =
+                    context.getString(R.string.type_hospital)
                 binding.infoIcon.setColorFilter(
                     context.getColor(android.R.color.holo_red_light)
                 )
@@ -37,7 +41,8 @@ class CustomInfoWindow(
 
             "pharmacy" -> {
                 binding.infoIcon.setImageResource(R.drawable.ic_pharmacy)
-                binding.infoType.text = "LEKARNA"
+                binding.infoType.text =
+                    context.getString(R.string.type_pharmacy)
                 binding.infoIcon.setColorFilter(
                     context.getColor(android.R.color.holo_green_light)
                 )
@@ -45,7 +50,8 @@ class CustomInfoWindow(
 
             "clinic" -> {
                 binding.infoIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
-                binding.infoType.text = "AMBULANTA"
+                binding.infoType.text =
+                    context.getString(R.string.type_clinic)
                 binding.infoIcon.setColorFilter(
                     context.getColor(android.R.color.holo_blue_light)
                 )
@@ -53,7 +59,8 @@ class CustomInfoWindow(
 
             else -> {
                 binding.infoIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
-                binding.infoType.text = "ZDRAVSTVENA USTANOVA"
+                binding.infoType.text =
+                    context.getString(R.string.type_healthcare)
                 binding.infoIcon.setColorFilter(
                     context.getColor(android.R.color.darker_gray)
                 )
@@ -61,7 +68,7 @@ class CustomInfoWindow(
         }
 
         // Razdalja
-        val subDescription = marker.subDescription
+        val subDescription = item.subDescription
         if (subDescription != null) {
             binding.infoDistance.text = subDescription
             binding.infoDistance.visibility = View.VISIBLE
@@ -69,16 +76,15 @@ class CustomInfoWindow(
             binding.infoDistance.visibility = View.GONE
         }
 
-        // Element iz markerja
-        currentElement = marker.relatedObject as? Element
+        currentElement = item.relatedObject as? Element // Trenutni element
 
         binding.btnNavigate.setOnClickListener {
-            onNavigateClick(marker.position)
+            onNavigateClick(item.position) // callback
             close()
         }
 
         binding.btnInfo.setOnClickListener {
-            currentElement?.let(onInfoClick)
+            currentElement?.let(onInfoClick) // callback
             close()
         }
 

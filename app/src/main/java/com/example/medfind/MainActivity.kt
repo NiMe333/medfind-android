@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     companion object {
-        private const val NOTIFICATION_PERMISSION_CODE = 1002
+        private const val NOTIFICATION_PERMISSION_CODE = 1002 // Koda za dovoljenje obvestil
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,9 +29,10 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Zahtevaj dovoljenja za obvestila (Android 13+)
+        // Zahteva dovoljenja za obvestila
         requestNotificationPermission()
 
+        // Nastavi BottomNavigation z NavControllerjem
         val navHostFragment =
             supportFragmentManager.findFragmentById(binding.navHostFragment.id) as NavHostFragment
         val navController = navHostFragment.navController
@@ -50,14 +51,11 @@ class MainActivity : AppCompatActivity() {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
-                Log.d("MainActivity", "📢 Zahtevam dovoljenje za obvestila")
                 ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     NOTIFICATION_PERMISSION_CODE
                 )
-            } else {
-                Log.d("MainActivity", "✅ Dovoljenje za obvestila že odobreno")
             }
         }
     }
@@ -68,16 +66,6 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-
-        when (requestCode) {
-            NOTIFICATION_PERMISSION_CODE -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Log.d("MainActivity", "✅ Uporabnik je odobril obvestila")
-                } else {
-                    Log.d("MainActivity", "❌ Uporabnik je zavrnil obvestila")
-                }
-            }
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -91,18 +79,14 @@ class MainActivity : AppCompatActivity() {
             val shouldOpenInstitute = getBooleanExtra(NotificationHelper.EXTRA_OPEN_INSTITUTE, false)
 
             if (shouldOpenInstitute) {
-                val institution = getSerializableExtra(NotificationHelper.EXTRA_INSTITUTION) as? Institution
+                val institution = getSerializableExtra(NotificationHelper.EXTRA_INSTITUTION, Institution::class.java)
                 val userLat = getDoubleExtra(NotificationHelper.EXTRA_USER_LAT, -1.0)
                 val userLon = getDoubleExtra(NotificationHelper.EXTRA_USER_LON, -1.0)
                 val action = getStringExtra(NotificationHelper.EXTRA_ACTION)
 
                 institution?.let { inst ->
-                    Log.d("MainActivity", "📱 Odpiram InstituteFragment za: ${inst.name}")
-
                     when (action) {
                         NotificationHelper.ACTION_CANCEL_ROUTE -> {
-                            Log.d("MainActivity", "❌ Preklicujem pot")
-                            // Tukaj lahko dodaš logiko za preklic poti
                             return
                         }
                     }
@@ -118,7 +102,7 @@ class MainActivity : AppCompatActivity() {
                     val navHostFragment = supportFragmentManager
                         .findFragmentById(binding.navHostFragment.id) as? NavHostFragment
 
-                    // Počakaj, da se navigation inicializira
+                    // Počaka, da se navigation inicializira
                     binding.root.postDelayed({
                         navHostFragment?.navController?.navigate(R.id.instituteFragment, bundle)
                     }, 100)

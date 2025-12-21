@@ -20,9 +20,11 @@ class EditInstitutionFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        institution = arguments?.getSerializable("institution") as? Institution
+        // Preberemo objekt iz Bundle s key institution
+        institution = arguments?.getSerializable("institution", Institution::class.java)
     }
 
+    // ker uporablamo ViewBinding moramo overrirdati
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -35,18 +37,20 @@ class EditInstitutionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        repository = EditedInstitutionsRepository(requireContext())
+        repository = EditedInstitutionsRepository(requireContext()) // Ustvarimo repositori
 
+        // Če je institucija na voljo, napolni UI in nastavi listenerje
         institution?.let { inst ->
-            populateFields(inst)
+            existingData(inst)
             setupClickListeners(inst)
         } ?: run {
-            Toast.makeText(requireContext(), "Napaka pri nalaganju ustanove", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Error loading institution", Toast.LENGTH_SHORT).show()
             findNavController().navigateUp()
         }
     }
 
-    private fun populateFields(inst: Institution) {
+    //
+    private fun existingData(inst: Institution) {
         binding.apply {
             tvInstitutionName.text = inst.name
             tvInstitutionAddress.text = inst.address
@@ -56,7 +60,6 @@ class EditInstitutionFragment : Fragment() {
             etEmail.setText(inst.email ?: "")
             etWebsite.setText(inst.website ?: "")
             etOpeningHours.setText(inst.openingHours ?: "")
-            etDescription.setText(inst.description ?: "")
         }
     }
 
@@ -77,25 +80,21 @@ class EditInstitutionFragment : Fragment() {
         val email = binding.etEmail.text.toString().trim()
         val website = binding.etWebsite.text.toString().trim()
         val openingHours = binding.etOpeningHours.text.toString().trim()
-        val description = binding.etDescription.text.toString().trim()
 
-        // Validacija email-a
         if (email.isNotEmpty() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             binding.etEmail.error = getString(R.string.invalid_email)
             return
         }
 
-        // Ustvari posodobljeno ustanovo
+        // Posodobljeno copijo objekta
         val updatedInstitution = inst.copy(
             phones = if (phone.isNotEmpty()) listOf(phone) else inst.phones,
             email = email.ifEmpty { inst.email },
             website = website.ifEmpty { inst.website },
             openingHours = openingHours.ifEmpty { inst.openingHours },
-            description = description.ifEmpty { inst.description },
             isEdited = true
         )
 
-        // Shrani spremembe
         repository.saveEditedInstitution(updatedInstitution)
 
         Toast.makeText(

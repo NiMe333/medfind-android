@@ -8,6 +8,7 @@ import androidx.preference.PreferenceManager
 import org.osmdroid.config.Configuration
 import java.util.Locale
 
+// Inicializacija globalnih nastavitev
 class MyApplication : Application() {
 
     companion object {
@@ -76,7 +77,7 @@ class MyApplication : Application() {
     }
 }
 
-// 🆕 NOVO: Event sistem za komunikacijo med fragmenti
+// Event sistem za komunikacijo med fragmenti
 object AppEvents {
     val refreshNearby = MutableLiveData<Boolean>()
 }

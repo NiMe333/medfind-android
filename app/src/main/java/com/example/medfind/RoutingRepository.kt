@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.osmdroid.util.GeoPoint
 
+// Repozitiorij za pridobivanje poti med dvema lokacijama preko OSRM
 class RoutingRepository(private val client: OkHttpClient) {
 
     private val moshi = Moshi.Builder().add(KotlinJsonAdapterFactory()).build()
@@ -29,13 +30,13 @@ class RoutingRepository(private val client: OkHttpClient) {
                 client.newCall(request).execute().use { response ->
                     if (response.code == 504 && attempts < maxAttempts - 1) {
                         attempts++
-                        Log.w("RoutingRepository", "OSRM timeout, poskus ${attempts + 1}/$maxAttempts")
+                        Log.w("RoutingRepository", "OSRM timeout, test number ${attempts + 1}/$maxAttempts")
                         Thread.sleep(2000)
                         return@use
                     }
 
                     if (!response.isSuccessful) {
-                        Log.e("RoutingRepository", "OSRM klic ni uspel: ${response.code}")
+                        Log.e("RoutingRepository", "OSRM call failed: ${response.code}")
                         if (attempts < maxAttempts - 1) {
                             attempts++
                             Thread.sleep(2000)
@@ -55,7 +56,7 @@ class RoutingRepository(private val client: OkHttpClient) {
                     return null
                 }
             } catch (e: Exception) {
-                Log.e("RoutingRepository", "Napaka pri OSRM klicu (poskus ${attempts + 1})", e)
+                Log.e("RoutingRepository", "Error in OSMR call (test number ${attempts + 1})", e)
                 if (attempts >= maxAttempts - 1) {
                     return null
                 }

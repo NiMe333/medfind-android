@@ -2,6 +2,7 @@
     <string name="app_name">MedFind</string>
     <string name="hello_blank_fragment">Pozdravljen prazen fragment</string>
 
+    <!-- Gumbi -->
     <string name="btn_emergency">Nujna pomoč</string>
     <string name="btn_home">Domov</string>
     <string name="btn_nearby">V bližini</string>
@@ -16,6 +17,8 @@
     <!-- Messages Preferences -->
     <string name="signature_title">Podpis</string>
     <string name="reply_title">Odgovor</string>
+    <string name="save">Shrani</string>
+    <string name="description">Opis</string>
 
     <!-- Sync Preferences -->
     <string name="sync_title">Sinhronizacija</string>
@@ -42,7 +45,6 @@
     <string name="email">E-pošta</string>
     <string name="website">Spletna stran</string>
     <string name="address_title">Naslov</string>
-
 
     <string name="opening_hours">Delovni čas</string>
     <string name="open_24_7">24/7</string>
@@ -82,11 +84,36 @@
     <string name="pharmacy">LEKARNA</string>
     <string name="clinic">AMBULANTA</string>
     <string name="health_institution">ZDRAVSTVENA USTANOVA</string>
+
     <string name="institution_deleted">institution deleted</string>
     <string name="changes_saved">changes saved\n</string>
     <string name="invalid_email">inavlid email\n</string>
     <string name="edit">edit\n</string>
     <string name="delete">delete</string>
+    <string name="delete_confirmation">Ali želite izbrisati?</string>
     <string name="delete_institution_message">delete institution message</string>
     <string name="cancel">cancel\n</string>
+
+    <string name="unknown_facility">Neznana ustanova</string>
+    <string name="type_hospital">Bolnišnica</string>
+    <string name="type_pharmacy">Lekarna</string>
+    <string name="type_clinic">Ambulanta</string>
+    <string name="type_healthcare">Zdravstvena ustanova</string>
+    <string name="edited">edited</string>
+
+    <string name="my_location">Moja lokacija</string>
+    <string name="phone_not_available">Telefonska številka ni na voljo</string>
+
+    <string name="reset_changes_title">Ponastavi vse spremembe?</string>
+    <string name="reset_changes_message">To bo izbrisalo vse urejene in izbrisane ustanove ter ponastavilo na originalne podatke.</string>
+    <string name="reset_changes_positive">Ponastavi</string>
+    <string name="reset_changes_negative">Prekliči</string>
+    <string name="reset_changes_done">izvedeno</string>
+
+    <string name="address_not_available">Naslov ni na voljo</string>
+    <string name="unknown_institution">Neznana ustanova</string>
+    <string name="no_institutions_nearby">Ni najdenih ustanov v bližini</string>
+    <string name="error_loading_data">Napaka pri nalaganju podatkov</string>
+    <string name="gps_disabled">GPS je onemogočen</string>
+    <string name="location_permission_needed">Dovoljenje za lokacijo je potrebno</string>
 </resources>

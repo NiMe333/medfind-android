@@ -29,20 +29,18 @@ object NotificationHelper {
     }
 
     fun createNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "MedFind Navigation"
-            val descriptionText = "Notifications for navigation to health institutions"
-            val importance = NotificationManager.IMPORTANCE_HIGH
+        val name = "MedFind Navigation"
+        val descriptionText = "Notifications for navigation to health institutions"
+        val importance = NotificationManager.IMPORTANCE_HIGH
 
-            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
-                description = descriptionText
-                enableLights(true)
-                enableVibration(true)
-            }
-
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
+            description = descriptionText
+            enableLights(true)
+            enableVibration(true)
         }
+
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 
     fun showNavigationNotification(
@@ -135,10 +133,8 @@ object NotificationHelper {
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            if (!notificationManager.areNotificationsEnabled()) {
-                return
-            }
+        if (!notificationManager.areNotificationsEnabled()) {
+            return
         }
 
         val uniqueId = getNotificationUniqueID()

@@ -9,12 +9,15 @@ import androidx.core.content.ContextCompat
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toDrawable
 
+// Ustvari in konfigurira markerje na zemljevidu
 object MapUtils {
 
     private fun createBlueCircleIcon(context: Context): BitmapDrawable {
         val size = 48
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
 
         val paint = Paint().apply {
@@ -31,13 +34,13 @@ object MapUtils {
         paint.color = 0xFFFFFFFF.toInt()
         canvas.drawCircle(size / 2f, size / 2f, size / 6f, paint)
 
-        return BitmapDrawable(context.resources, bitmap)
+        return bitmap.toDrawable(context.resources)
     }
 
     fun createUserMarker(context: Context, mapView: MapView, position: GeoPoint): Marker {
         return Marker(mapView).apply {
             this.position = position
-            title = "Tvoja lokacija"
+            title = context.getString(R.string.my_location)
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             icon = createBlueCircleIcon(context)
         }

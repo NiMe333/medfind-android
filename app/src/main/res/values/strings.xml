@@ -2,6 +2,7 @@
     <string name="app_name">MedFind</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
+    <!-- Buttons -->
     <string name="btn_emergency">Emergency</string>
     <string name="btn_home">Home</string>
     <string name="btn_nearby">Nearby</string>
@@ -11,22 +12,24 @@
 
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
-    <string name="sync_header">Synchronization</string>
+    <string name="sync_header">Sync</string>
 
     <!-- Messages Preferences -->
     <string name="signature_title">Signature</string>
     <string name="reply_title">Reply</string>
+    <string name="save">Save</string>
+    <string name="description">Description</string>
 
     <!-- Sync Preferences -->
-    <string name="sync_title">Synchronization</string>
-    <string name="attachment_title">Incoming attachment download</string>
-    <string name="attachment_summary_on">Automatically download attachments for incoming messages</string>
-    <string name="attachment_summary_off">Download attachments only when requested manually</string>
+    <string name="sync_title">Sync</string>
+    <string name="attachment_title">Incoming attachment upload</string>
+    <string name="attachment_summary_on">Automatically download incoming attachments</string>
+    <string name="attachment_summary_off">Download attachments only on request</string>
 
     <string name="institution_icon">Institution icon</string>
-    <string name="zdravstveni_dom_ljubljana">Health Center Ljubljana</string>
+    <string name="zdravstveni_dom_ljubljana">Ljubljana Health Center</string>
     <string name="hospital">Hospital</string>
-    <string name="address">Zaloška cesta 2, 1000 Ljubljana</string>
+    <string name="address">Zaloška Street 2, 1000 Ljubljana</string>
 
     <string name="settings">Settings</string>
     <string name="enable_notifications">Enable notifications</string>
@@ -48,8 +51,8 @@
 
     <string name="additional_information">Additional information</string>
     <string name="emergency">🚨 Emergency</string>
-    <string name="specialization">Specialization: Cardiology, Pediatrics</string>
-    <string name="care_type">Care type: Primary healthcare</string>
+    <string name="specialization">Specialization: cardiology, pediatrics</string>
+    <string name="care_type">Care type: primary healthcare</string>
 
     <string name="call">Call</string>
     <string name="navigation">Navigation</string>
@@ -65,29 +68,52 @@
     <string name="language">Language</string>
 
     <!-- Notification strings -->
-    <string name="notification_title">Route Created</string>
+    <string name="notification_title">Route created</string>
     <string name="notification_route_created">Route to %1$s created - Distance: %2$s</string>
-    <string name="notification_sos_title">SOS - Emergency Route</string>
+    <string name="notification_sos_title">SOS - Emergency route</string>
     <string name="notification_sos_route">Emergency route to %1$s - Distance: %2$s</string>
 
     <!-- Notification action buttons -->
     <string name="notification_action_navigate">Navigate</string>
     <string name="notification_action_cancel">Cancel</string>
-    <string name="notification_action_view_details">View Details</string>
+    <string name="notification_action_view_details">Details</string>
 
     <!-- Map info window -->
-    <string name="more_info">More Info</string>
+    <string name="more_info">More info</string>
 
-    <!-- Institution types -->
     <string name="pharmacy">PHARMACY</string>
     <string name="clinic">CLINIC</string>
     <string name="health_institution">HEALTH INSTITUTION</string>
+
     <string name="institution_deleted">institution deleted</string>
     <string name="changes_saved">changes saved\n</string>
-    <string name="invalid_email">inavlid email\n</string>
+    <string name="invalid_email">invalid email\n</string>
     <string name="edit">edit\n</string>
     <string name="delete">delete</string>
-    <string name="delete_confirmation">delete confirmation</string>
+    <string name="delete_confirmation">Do you want to delete?</string>
     <string name="delete_institution_message">delete institution message</string>
     <string name="cancel">cancel\n</string>
+
+    <string name="unknown_facility">Unknown facility</string>
+    <string name="type_hospital">Hospital</string>
+    <string name="type_pharmacy">Pharmacy</string>
+    <string name="type_clinic">Clinic</string>
+    <string name="type_healthcare">Health institution</string>
+    <string name="edited">edited</string>
+
+    <string name="my_location">My location</string>
+    <string name="phone_not_available">Phone not available</string>
+
+    <string name="reset_changes_title">Reset all changes?</string>
+    <string name="reset_changes_message">This will delete all edited and removed institutions and reset to original data.</string>
+    <string name="reset_changes_positive">Reset</string>
+    <string name="reset_changes_negative">Cancel</string>
+    <string name="reset_changes_done">Done</string>
+
+    <string name="address_not_available">Address not available</string>
+    <string name="unknown_institution">Unknown institution</string>
+    <string name="no_institutions_nearby">No institutions found nearby</string>
+    <string name="error_loading_data">Error loading data</string>
+    <string name="gps_disabled">GPS is disabled</string>
+    <string name="location_permission_needed">Location permission is required</string>
 </resources>

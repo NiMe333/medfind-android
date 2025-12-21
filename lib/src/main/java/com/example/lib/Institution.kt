@@ -2,6 +2,7 @@ package com.example.lib
 
 import java.io.Serializable
 
+// Dedujemo iz Serializable zaradi prenosa objekta med fragmenti preko Bundle
 data class Institution(
     val id: String = "",
     val name: String,
@@ -38,9 +39,5 @@ data class Institution(
             isClinic() -> "Ambulanta"
             else -> "Zdravstvena ustanova"
         }
-    }
-
-    fun hasContactInfo(): Boolean {
-        return phones.isNotEmpty() || email != null || website != null
     }
 }

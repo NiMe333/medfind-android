@@ -13,8 +13,8 @@ class InstitutionAdapter(
     private val institutions: MutableList<Institution>,
     private val userLocation: GeoPoint? = null,
     private val onClick: (Institution) -> Unit,
-    private val onEdit: ((Institution) -> Unit)? = null,  // 🆕 NOVO
-    private val onDelete: ((Institution) -> Unit)? = null  // 🆕 NOVO
+    private val onEdit: ((Institution) -> Unit)? = null,
+    private val onDelete: ((Institution) -> Unit)? = null
 ) : RecyclerView.Adapter<InstitutionAdapter.InstitutionViewHolder>() {
 
     class InstitutionViewHolder(
@@ -77,21 +77,11 @@ class InstitutionAdapter(
                 tvDistance.visibility = View.GONE
             }
 
-            // 🆕 NOVO: Prikaži "UREJENO" badge če je bila ustanova urejena
+            // Prikaži badge če je bila ustanova urejena
             if (institution.isEdited) {
                 chipEdited.visibility = View.VISIBLE
             } else {
                 chipEdited.visibility = View.GONE
-            }
-
-            // 🆕 NOVO: Prikaži warning če manjkajo kontaktni podatki
-            if (!institution.hasContactInfo()) {
-                iconWarning.visibility = View.VISIBLE
-                iconWarning.setColorFilter(
-                    ContextCompat.getColor(holder.itemView.context, android.R.color.holo_orange_dark)
-                )
-            } else {
-                iconWarning.visibility = View.GONE
             }
         }
 
@@ -100,14 +90,14 @@ class InstitutionAdapter(
             onClick(institution)
         }
 
-        // 🆕 NOVO: Long click za opcije
+        // Long click za opcije
         holder.itemView.setOnLongClickListener {
             showOptionsDialog(holder, institution)
             true
         }
     }
 
-    // 🆕 NOVO: Prikaži dialog z opcijami
+    // Prikaži dialog z opcijami
     private fun showOptionsDialog(holder: InstitutionViewHolder, institution: Institution) {
         val context = holder.itemView.context
         val options = arrayOf(
@@ -126,11 +116,10 @@ class InstitutionAdapter(
             .show()
     }
 
-    // 🆕 NOVO: Potrdi brisanje
+    // Potrdi brisanje
     private fun confirmDelete(context: android.content.Context, institution: Institution) {
         android.app.AlertDialog.Builder(context)
             .setTitle(context.getString(R.string.delete_confirmation))
-            .setMessage(context.getString(R.string.delete_institution_message, institution.name))
             .setPositiveButton(context.getString(R.string.delete)) { _, _ ->
                 onDelete?.invoke(institution)
             }
@@ -138,7 +127,7 @@ class InstitutionAdapter(
             .show()
     }
 
-    // 🆕 NOVO: Odstrani element iz seznama
+    // Odstrani element iz seznama
     fun removeItem(institution: Institution) {
         val position = institutions.indexOf(institution)
         if (position != -1) {
@@ -147,7 +136,7 @@ class InstitutionAdapter(
         }
     }
 
-    // 🆕 NOVO: Posodobi element v seznamu
+    // Posodobi element v seznamu
     fun updateItem(institution: Institution) {
         val position = institutions.indexOfFirst { it.id == institution.id }
         if (position != -1) {

@@ -6,10 +6,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+// Geo funkcije
 object GeoUtils {
-
     fun calculateDistance(point1: GeoPoint, point2: GeoPoint): Double {
-        val R = 6371000.0 // Radius zemlje v metrih
+        val R = 6371000.0 // Radij zemlje v metrih
         val lat1Rad = Math.toRadians(point1.latitude)
         val lat2Rad = Math.toRadians(point2.latitude)
         val dLat = Math.toRadians(point2.latitude - point1.latitude)
@@ -22,7 +22,7 @@ object GeoUtils {
 
         return R * c
     }
-
+    // Dekodiranje poti iz polyline stringa (decodePolyline)
     fun decodePolyline(encoded: String): List<GeoPoint> {
         val poly = mutableListOf<GeoPoint>()
         var index = 0

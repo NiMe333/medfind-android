@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Polyline
 
+// Podatki v ViewModel ostanejo med rotacijami zaslona ali ponovnim ustvarjanjem fragmenta
+// Ločeni podatki od logike
 class HomeViewModel : ViewModel() {
     var userLocation: GeoPoint? = null
     var zoomLevel: Double = 18.0

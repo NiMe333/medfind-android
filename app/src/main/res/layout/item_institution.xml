@@ -23,20 +23,6 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/ic_hospital" />
 
-
-        <ImageView
-            android:id="@+id/iconWarning"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:contentDescription="misssing contact info"
-            android:src="@android:drawable/ic_dialog_alert"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/chipType"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/ivInstitutionIcon"
-            tools:visibility="visible" />
-
         <TextView
             android:id="@+id/tvName"
             android:layout_width="0dp"
@@ -62,13 +48,12 @@
             app:layout_constraintTop_toBottomOf="@id/tvName"
             tools:text="BOLNIŠNICA" />
 
-        <!-- 🆕 NOVO: Chip za urejene ustanove -->
         <com.google.android.material.chip.Chip
             android:id="@+id/chipEdited"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="edited"
+            android:text="@string/edited"
             android:textSize="11sp"
             android:visibility="gone"
             app:chipMinHeight="24dp"
