@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.medfind.databinding.FragmentSettingsBinding
+import androidx.core.content.edit
 
 class SettingsFragment : Fragment() {
 
@@ -39,12 +40,12 @@ class SettingsFragment : Fragment() {
         applyDarkMode(MyApplication.darkModeEnabled)
 
         binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("notifications_enabled", isChecked).apply()
+            prefs.edit { putBoolean("notifications_enabled", isChecked) }
             MyApplication.notificationsEnabled = isChecked
         }
 
         binding.switchDarkMode.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("dark_mode_enabled", isChecked).apply()
+            prefs.edit { putBoolean("dark_mode_enabled", isChecked) }
             MyApplication.darkModeEnabled = isChecked
             applyDarkMode(isChecked)
         }

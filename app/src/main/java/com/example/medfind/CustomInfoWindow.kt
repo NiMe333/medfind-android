@@ -21,7 +21,6 @@ class CustomInfoWindow(
     override fun onOpen(item: Any?) {
         val marker = item as? Marker ?: return
 
-        // Init binding
         binding = CustomMarkerInfoBinding.bind(mView)
 
         binding.infoTitle.text = marker.title ?: "Neznana ustanova"

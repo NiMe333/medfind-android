@@ -22,7 +22,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
 
     fun fetchInstitutionsNearby(lat: Double, lon: Double, radius: Double): List<Element> {
         var attempts = 0
-        val maxAttempts = overpassServers.size * 2 // 6 poskusov skupaj (2x vsak strežnik)
+        val maxAttempts = overpassServers.size * 2 // 6 poskusov skupaj
         var serverIndex = 0
 
         while (attempts < maxAttempts) {
@@ -43,12 +43,6 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                       node["amenity"="pharmacy"](around:$radius,$lat,$lon);
                       way["amenity"="pharmacy"](around:$radius,$lat,$lon);
                       relation["amenity"="pharmacy"](around:$radius,$lat,$lon);
-                      
-                      node["amenity"="doctors"](around:$radius,$lat,$lon);
-                      way["amenity"="doctors"](around:$radius,$lat,$lon);
-                      
-                      node["amenity"="dentist"](around:$radius,$lat,$lon);
-                      way["amenity"="dentist"](around:$radius,$lat,$lon);
                     );
                     out center;
                 """.trimIndent()
@@ -74,7 +68,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                             attempts++
                             serverIndex++
                             if (attempts < maxAttempts) {
-                                Thread.sleep(3000) // Dlje počakaj pri 504/503
+                                Thread.sleep(3000)
                             }
                             return@use
                         }
@@ -84,7 +78,7 @@ class HealthInstitutionsRepository(private val client: OkHttpClient) {
                             attempts++
                             serverIndex++
                             if (attempts < maxAttempts) {
-                                Thread.sleep(5000) // Še dlje počakaj pri rate limiting
+                                Thread.sleep(5000)
                             }
                             return@use
                         }

@@ -26,7 +26,6 @@ class InstituteFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Preberi argumente
         institution = arguments?.getSerializable("institution") as? Institution
 
         val userLat = arguments?.getDouble("userLat", -1.0) ?: -1.0
@@ -60,11 +59,8 @@ class InstituteFragment : Fragment() {
 
     private fun setupUI(inst: Institution) {
         binding.apply {
-            // Ime in tip
             tvName.text = inst.name
             chipType.text = inst.getTypeLabel().uppercase()
-
-            // Ikona glede na tip
             when {
                 inst.isHospital() -> {
                     ivIcon.setImageResource(R.drawable.ic_hospital)
@@ -89,10 +85,8 @@ class InstituteFragment : Fragment() {
                 }
             }
 
-            // Naslov
             tvAddress.text = inst.address
 
-            // Razdalja (če imamo lokacijo uporabnika)
             userLocation?.let { userLoc ->
                 val instLoc = GeoPoint(inst.latitude, inst.longitude)
                 val distance = GeoUtils.calculateDistance(userLoc, instLoc)
@@ -102,7 +96,6 @@ class InstituteFragment : Fragment() {
                 tvDistance.visibility = View.GONE
             }
 
-            // Telefon
             val phone = inst.getPrimaryPhone()
             if (phone != null) {
                 tvPhone.text = phone
@@ -111,7 +104,6 @@ class InstituteFragment : Fragment() {
                 phoneContainer.visibility = View.GONE
             }
 
-            // Email
             if (inst.email != null) {
                 tvEmail.text = inst.email
                 emailContainer.visibility = View.VISIBLE
@@ -119,7 +111,6 @@ class InstituteFragment : Fragment() {
                 emailContainer.visibility = View.GONE
             }
 
-            // Website
             if (inst.website != null) {
                 tvWebsite.text = inst.website
                 websiteContainer.visibility = View.VISIBLE
@@ -127,7 +118,6 @@ class InstituteFragment : Fragment() {
                 websiteContainer.visibility = View.GONE
             }
 
-            // Delovni čas
             if (inst.openingHours != null) {
                 tvOpeningHours.text = inst.openingHours
                 hoursContainer.visibility = View.VISIBLE
@@ -135,14 +125,12 @@ class InstituteFragment : Fragment() {
                 hoursContainer.visibility = View.GONE
             }
 
-            // Urgenca
             if (inst.hasEmergency()) {
                 chipEmergency.visibility = View.VISIBLE
             } else {
                 chipEmergency.visibility = View.GONE
             }
 
-            // Specializacija
             if (inst.speciality != null) {
                 tvSpeciality.text = "Specializacija: ${inst.speciality}"
                 tvSpeciality.visibility = View.VISIBLE
@@ -150,7 +138,6 @@ class InstituteFragment : Fragment() {
                 tvSpeciality.visibility = View.GONE
             }
 
-            // Healthcare
             if (inst.healthcare != null) {
                 tvHealthcare.text = "Tip oskrbe: ${inst.healthcare}"
                 tvHealthcare.visibility = View.VISIBLE
@@ -158,12 +145,10 @@ class InstituteFragment : Fragment() {
                 tvHealthcare.visibility = View.GONE
             }
 
-            // Kontakt card - skrij če ni nobenih kontaktov
             if (phone == null && inst.email == null && inst.website == null && inst.openingHours == null) {
                 contactCard.visibility = View.GONE
             }
 
-            // Če ni nobenih dodatnih info, skrij cel card
             if (!inst.hasEmergency() && inst.speciality == null && inst.healthcare == null) {
                 infoCard.visibility = View.GONE
             }
@@ -173,12 +158,10 @@ class InstituteFragment : Fragment() {
 
     private fun setupClickListeners(inst: Institution) {
         binding.apply {
-            // Gumb nazaj - uporabi Navigation Controller
             btnBack.setOnClickListener {
                 findNavController().navigateUp()
             }
 
-            // Gumb za klic
             btnCall.setOnClickListener {
                 val phone = inst.getPrimaryPhone()
                 if (phone != null) {
@@ -195,19 +178,15 @@ class InstituteFragment : Fragment() {
                 }
             }
 
-            // Gumb za navigacijo
             btnNavigate.setOnClickListener {
-                // Pripravi bundle z institucijo za HomeFragment
                 val bundle = Bundle().apply {
                     putSerializable("institution", inst)
                     putBoolean("navigateToInstitution", true)
                 }
 
-                // Navigiraj na HomeFragment
                 findNavController().navigate(R.id.homeFragment, bundle)
             }
 
-            // Klik na telefon container
             phoneContainer.setOnClickListener {
                 btnCall.performClick()
             }

@@ -19,14 +19,13 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <!-- Ikona ustanove -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivInstitutionIcon"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="8dp"
             android:src="@drawable/ic_hospital"
-            android:contentDescription="Institution icon"
+            android:contentDescription="@string/institution_icon"
             app:tint="?attr/colorPrimary"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
             app:strokeWidth="1dp"
@@ -34,14 +33,13 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"/>
 
-        <!-- Ime ustanove -->
         <TextView
             android:id="@+id/tvName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="8dp"
-            android:text="Zdravstveni dom Ljubljana"
+            android:text="@string/zdravstveni_dom_ljubljana"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface"
@@ -52,7 +50,6 @@
             app:layout_constraintEnd_toStartOf="@id/tvDistance"
             tools:text="Univerzitetni klinični center Ljubljana"/>
 
-        <!-- Tip ustanove -->
         <com.google.android.material.chip.Chip
             android:id="@+id/chipType"
             style="@style/Widget.Material3.Chip.Suggestion"
@@ -60,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_marginTop="4dp"
-            android:text="Bolnišnica"
+            android:text="@string/bolni_nica"
             android:textSize="11sp"
             android:clickable="false"
             android:focusable="false"
@@ -70,7 +67,6 @@
             app:layout_constraintStart_toEndOf="@id/ivInstitutionIcon"
             tools:text="Ambulanta"/>
 
-        <!-- Naslov -->
         <TextView
             android:id="@+id/tvAddress"
             android:layout_width="0dp"
@@ -78,7 +74,7 @@
             android:layout_marginStart="12dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="8dp"
-            android:text="Zaloška cesta 2, 1000 Ljubljana"
+            android:text="@string/zalo_ka_cesta_2_1000_ljubljana"
             android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:maxLines="2"
@@ -90,12 +86,11 @@
             app:layout_constraintEnd_toEndOf="parent"
             tools:text="Njegoševa cesta 4, 1000 Ljubljana"/>
 
-        <!-- Razdalja (desno zgoraj) -->
         <TextView
             android:id="@+id/tvDistance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="2.5 km"
+            android:text="@string/_2_5_km"
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="?attr/colorPrimary"

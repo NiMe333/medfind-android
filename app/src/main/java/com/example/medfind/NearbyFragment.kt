@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.osmdroid.util.GeoPoint
 import androidx.navigation.fragment.findNavController
+import kotlinx.coroutines.cancelChildren
 
 
 class NearbyFragment : Fragment() {
@@ -35,6 +36,7 @@ class NearbyFragment : Fragment() {
     private lateinit var institutions: MutableList<Institution>
     private lateinit var repository: HealthInstitutionsRepository
     private lateinit var locationManager: LocationManager
+    private lateinit var cacheManager: InstitutionCacheManager
 
     private var currentUserLocation: GeoPoint? = null
 
@@ -55,6 +57,7 @@ class NearbyFragment : Fragment() {
         institutions = mutableListOf()
         repository = HealthInstitutionsRepository(OkHttpClient())
         locationManager = requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        cacheManager = InstitutionCacheManager(requireContext())
 
         adapter = InstitutionAdapter(
             institutions = institutions,
@@ -147,6 +150,8 @@ class NearbyFragment : Fragment() {
                     override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
                     override fun onProviderEnabled(provider: String) {}
                     override fun onProviderDisabled(provider: String) {
+                        if (!isAdded || _binding == null) return
+
                         binding.progressBar.visibility = View.GONE
                         Toast.makeText(
                             requireContext(),
@@ -161,61 +166,40 @@ class NearbyFragment : Fragment() {
     }
 
     private fun loadInstitutions(lat: Double, lon: Double) {
-        val radius = 5000.0
+        val radius = 2000.0
         currentUserLocation = GeoPoint(lat, lon)
 
+        if (cacheManager.isCacheValid(lat, lon)) {
+            val cachedInstitutions = cacheManager.loadFromCache()
+            if (cachedInstitutions != null) {
+                displayInstitutions(cachedInstitutions)
+                return
+            }
+        }
         lifecycleScope.launch {
             try {
                 val elements = withContext(Dispatchers.IO) {
                     repository.fetchInstitutionsNearby(lat, lon, radius)
                 }
 
-                institutions.clear()
+                if (!isAdded || _binding == null) {
+                    return@launch
+                }
+
+                val institutionsList = mutableListOf<Institution>()
                 elements.forEach { element ->
                     val institution = elementToInstitution(element)
-                    institutions.add(institution)
+                    institutionsList.add(institution)
                 }
 
-                // Sortiraj institucije: najprej bolnišnice, nato lekarne, nato ostalo
-                institutions.sortWith(compareBy<Institution> { institution ->
-                    when {
-                        institution.isHospital() -> 0  // Bolnišnice najprej
-                        institution.isPharmacy() -> 1  // Lekarne druge
-                        institution.isClinic() -> 2    // Klinike/ambulante tretje
-                        else -> 3                      // Ostalo nazadnje
-                    }
-                }.thenBy { institution ->
-                    // Znotraj vsake kategorije sortiraj po razdalji
-                    currentUserLocation?.let { userLoc ->
-                        val instLoc = GeoPoint(institution.latitude, institution.longitude)
-                        GeoUtils.calculateDistance(userLoc, instLoc)
-                    } ?: Double.MAX_VALUE
-                })
-
-                // Posodobi adapter z lokacijo
-                adapter = InstitutionAdapter(
-                    institutions = institutions,
-                    userLocation = currentUserLocation,
-                    onClick = { institution ->
-                        openDetailFragment(institution)
-                    }
-                )
-                binding.recyclerInstitutions.adapter = adapter
-
-                binding.progressBar.visibility = View.GONE
-
-                if (institutions.isEmpty()) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Ni najdenih ustanov v bližini",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    Log.d("NearbyFragment", "Prikazanih ${institutions.size} ustanov")
-                }
+                cacheManager.saveToCache(lat, lon, institutionsList)
+                displayInstitutions(institutionsList)
 
             } catch (e: Exception) {
                 Log.e("NearbyFragment", "Napaka pri pridobivanju ustanov", e)
+
+                if (!isAdded || _binding == null) return@launch
+
                 binding.progressBar.visibility = View.GONE
                 Toast.makeText(
                     requireContext(),
@@ -223,6 +207,47 @@ class NearbyFragment : Fragment() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+        }
+    }
+
+    private fun displayInstitutions(institutionsList: List<Institution>) {
+        if (!isAdded || _binding == null) return
+
+        institutions.clear()
+        institutions.addAll(institutionsList)
+
+        institutions.sortWith(compareBy<Institution> { institution ->
+            when {
+                institution.isHospital() -> 0
+                institution.isPharmacy() -> 1
+                institution.isClinic() -> 2
+                else -> 3
+            }
+        }.thenBy { institution ->
+            currentUserLocation?.let { userLoc ->
+                val instLoc = GeoPoint(institution.latitude, institution.longitude)
+                GeoUtils.calculateDistance(userLoc, instLoc)
+            } ?: Double.MAX_VALUE
+        })
+
+        adapter = InstitutionAdapter(
+            institutions = institutions,
+            userLocation = currentUserLocation,
+            onClick = { institution ->
+                openDetailFragment(institution)
+            }
+        )
+        binding.recyclerInstitutions.adapter = adapter
+        binding.progressBar.visibility = View.GONE
+
+        if (institutions.isEmpty()) {
+            Toast.makeText(
+                requireContext(),
+                "Ni najdenih ustanov v bližini",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Log.d("NearbyFragment", "Prikazanih ${institutions.size} ustanov")
         }
     }
 
@@ -287,6 +312,7 @@ class NearbyFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        lifecycleScope.coroutineContext.cancelChildren()
         _binding = null
     }
 }

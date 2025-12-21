@@ -37,7 +37,6 @@ class InstitutionAdapter(
             tvName.text = institution.name
             tvAddress.text = institution.address
 
-            // Postavi tip ustanove
             val amenityType = institution.contacts ?: ""
             when (amenityType) {
                 "hospital" -> {
@@ -67,7 +66,6 @@ class InstitutionAdapter(
                 }
             }
 
-            // Izračunaj in prikaži razdaljo
             userLocation?.let { userLoc ->
                 val institutionLoc = GeoPoint(institution.latitude, institution.longitude)
                 val distance = GeoUtils.calculateDistance(userLoc, institutionLoc)

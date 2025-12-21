@@ -19,10 +19,8 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.findFragmentById(binding.navHostFragment.id) as NavHostFragment
         val navController = navHostFragment.navController
 
-        // Poveži BottomNavigationView z NavController
         binding.bottomNavigation.setupWithNavController(navController)
 
-        // Prepreči ponovni klik na isti item
         binding.bottomNavigation.setOnItemReselectedListener { }
     }
 }

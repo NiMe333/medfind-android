@@ -14,7 +14,7 @@
         style="@style/TextAppearance.Material3.HeadlineSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Settings"
+        android:text="@string/settings"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/guideline2" />
 
@@ -22,7 +22,7 @@
         android:id="@+id/switchNotifications"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Enable Notifications"
+        android:text="@string/enable_notifications"
         app:layout_constraintTop_toBottomOf="@id/tvSettingsTitle"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -32,7 +32,7 @@
         android:id="@+id/switchDarkMode"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Enable Dark Mode"
+        android:text="@string/enable_dark_mode"
         app:layout_constraintTop_toBottomOf="@id/switchNotifications"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

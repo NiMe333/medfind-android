@@ -2,13 +2,13 @@
     <item
         android:id="@+id/homeFragment"
         android:icon="@drawable/ic_home"
-        android:title="Home"/>
+        android:title="@string/home"/>
     <item
         android:id="@+id/nearbyFragment"
         android:icon="@drawable/ic_nearby"
-        android:title="Nearby"/>
+        android:title="@string/nearby"/>
     <item
         android:id="@+id/settingsFragment"
         android:icon="@drawable/ic_settings"
-        android:title="Settings"/>
+        android:title="@string/settings"/>
 </menu>

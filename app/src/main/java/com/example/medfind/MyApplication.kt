@@ -16,7 +16,7 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        Configuration.getInstance().load(applicationContext, androidx.preference.PreferenceManager.getDefaultSharedPreferences(applicationContext))
+        Configuration.getInstance().load(applicationContext, PreferenceManager.getDefaultSharedPreferences(applicationContext))
     }
 
 }
