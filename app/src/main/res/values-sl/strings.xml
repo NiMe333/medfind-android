@@ -82,4 +82,11 @@
     <string name="pharmacy">LEKARNA</string>
     <string name="clinic">AMBULANTA</string>
     <string name="health_institution">ZDRAVSTVENA USTANOVA</string>
+    <string name="institution_deleted">institution deleted</string>
+    <string name="changes_saved">changes saved\n</string>
+    <string name="invalid_email">inavlid email\n</string>
+    <string name="edit">edit\n</string>
+    <string name="delete">delete</string>
+    <string name="delete_institution_message">delete institution message</string>
+    <string name="cancel">cancel\n</string>
 </resources>

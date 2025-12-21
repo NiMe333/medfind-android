@@ -25,8 +25,7 @@ import okhttp3.OkHttpClient
 import org.osmdroid.util.GeoPoint
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.cancelChildren
-
-
+import androidx.core.content.edit
 class NearbyFragment : Fragment() {
 
     private var _binding: FragmentNearbyBinding? = null
@@ -35,6 +34,7 @@ class NearbyFragment : Fragment() {
     private lateinit var adapter: InstitutionAdapter
     private lateinit var institutions: MutableList<Institution>
     private lateinit var repository: HealthInstitutionsRepository
+    private lateinit var editedRepo: EditedInstitutionsRepository
     private lateinit var locationManager: LocationManager
     private lateinit var cacheManager: InstitutionCacheManager
 
@@ -56,6 +56,7 @@ class NearbyFragment : Fragment() {
 
         institutions = mutableListOf()
         repository = HealthInstitutionsRepository(OkHttpClient())
+        editedRepo = EditedInstitutionsRepository(requireContext())
         locationManager = requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
         cacheManager = InstitutionCacheManager(requireContext())
 
@@ -64,14 +65,37 @@ class NearbyFragment : Fragment() {
             userLocation = null,
             onClick = { institution ->
                 openDetailFragment(institution)
+            },
+            onEdit = { institution ->
+                openEditFragment(institution)
+            },
+            onDelete = { institution ->
+                deleteInstitution(institution)
             }
         )
 
         binding.recyclerInstitutions.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerInstitutions.adapter = adapter
 
-        binding.progressBar.visibility = View.VISIBLE
+        // 🆕 NOVO: Observer za osvežitev
+        AppEvents.refreshNearby.observe(viewLifecycleOwner) { shouldRefresh ->
+            if (shouldRefresh == true) {
+                Log.d("NearbyFragment", "🔄 Prejel event za osvežitev")
 
+                currentUserLocation?.let { location ->
+                    binding.progressBar.visibility = View.VISIBLE
+                    loadInstitutions(location.latitude, location.longitude)
+                } ?: run {
+                    Log.d("NearbyFragment", "⚠️ Ni lokacije, fetcham na novo")
+                    fetchNearbyInstitutions()
+                }
+
+                // Resetiraj vrednost
+                AppEvents.refreshNearby.value = false
+            }
+        }
+
+        binding.progressBar.visibility = View.VISIBLE
         checkLocationPermissionAndFetch()
     }
 
@@ -88,6 +112,36 @@ class NearbyFragment : Fragment() {
             R.id.action_nearbyFragment_to_instituteFragment,
             bundle
         )
+    }
+
+    // 🆕 NOVO: Odpri fragment za urejanje
+    private fun openEditFragment(institution: Institution) {
+        val bundle = Bundle().apply {
+            putSerializable("institution", institution)
+        }
+
+        findNavController().navigate(
+            R.id.action_nearbyFragment_to_editInstitutionFragment,
+            bundle
+        )
+    }
+
+    // 🆕 NOVO: Izbriši ustanovo
+    private fun deleteInstitution(institution: Institution) {
+        // Označi kot izbrisano
+        editedRepo.markAsDeleted(institution.id)
+
+        // Odstrani iz UI
+        adapter.removeItem(institution)
+
+        Toast.makeText(
+            requireContext(),
+            getString(R.string.institution_deleted),
+            Toast.LENGTH_SHORT
+        ).show()
+
+        // Posodobi cache
+        updateCache()
     }
 
     private fun checkLocationPermissionAndFetch() {
@@ -172,10 +226,13 @@ class NearbyFragment : Fragment() {
         if (cacheManager.isCacheValid(lat, lon)) {
             val cachedInstitutions = cacheManager.loadFromCache()
             if (cachedInstitutions != null) {
-                displayInstitutions(cachedInstitutions)
+                // 🆕 NOVO: Združi z urejenimi in izbrisanimi
+                val mergedInstitutions = editedRepo.mergeWithEdits(cachedInstitutions)
+                displayInstitutions(mergedInstitutions)
                 return
             }
         }
+
         lifecycleScope.launch {
             try {
                 val elements = withContext(Dispatchers.IO) {
@@ -192,8 +249,11 @@ class NearbyFragment : Fragment() {
                     institutionsList.add(institution)
                 }
 
-                cacheManager.saveToCache(lat, lon, institutionsList)
-                displayInstitutions(institutionsList)
+                // 🆕 NOVO: Združi z urejenimi in izbrisanimi
+                val mergedInstitutions = editedRepo.mergeWithEdits(institutionsList)
+
+                cacheManager.saveToCache(lat, lon, mergedInstitutions)
+                displayInstitutions(mergedInstitutions)
 
             } catch (e: Exception) {
                 Log.e("NearbyFragment", "Napaka pri pridobivanju ustanov", e)
@@ -235,6 +295,12 @@ class NearbyFragment : Fragment() {
             userLocation = currentUserLocation,
             onClick = { institution ->
                 openDetailFragment(institution)
+            },
+            onEdit = { institution ->
+                openEditFragment(institution)
+            },
+            onDelete = { institution ->
+                deleteInstitution(institution)
             }
         )
         binding.recyclerInstitutions.adapter = adapter
@@ -265,7 +331,11 @@ class NearbyFragment : Fragment() {
         val email = tags?.contactEmail ?: tags?.email
         val website = tags?.contactWebsite ?: tags?.website
 
+        // 🆕 NOVO: Generiraj unikaten ID
+        val institutionId = "${element.id}_${tags?.name?.hashCode() ?: 0}"
+
         return Institution(
+            id = institutionId,
             name = tags?.name ?: "Neznana ustanova",
             address = address,
             latitude = instLat,
@@ -307,6 +377,30 @@ class NearbyFragment : Fragment() {
             parts.joinToString(", ")
         } else {
             tags.name ?: "Naslov ni na voljo"
+        }
+    }
+
+    // 🆕 NOVO: Posodobi cache z trenutnimi podatki
+    private fun updateCache() {
+        currentUserLocation?.let { location ->
+            cacheManager.saveToCache(
+                location.latitude,
+                location.longitude,
+                institutions
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        // Samo običajna osvežitev
+        currentUserLocation?.let { location ->
+            val cachedInstitutions = cacheManager.loadFromCache()
+            if (cachedInstitutions != null) {
+                val mergedInstitutions = editedRepo.mergeWithEdits(cachedInstitutions)
+                displayInstitutions(mergedInstitutions)
+            }
         }
     }
 

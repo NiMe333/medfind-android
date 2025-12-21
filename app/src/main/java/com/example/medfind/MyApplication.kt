@@ -3,6 +3,7 @@ package com.example.medfind
 import android.app.Application
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
 import org.osmdroid.config.Configuration
 import java.util.Locale
@@ -73,4 +74,9 @@ class MyApplication : Application() {
 
         super.attachBaseContext(base.createConfigurationContext(config))
     }
+}
+
+// 🆕 NOVO: Event sistem za komunikacijo med fragmenti
+object AppEvents {
+    val refreshNearby = MutableLiveData<Boolean>()
 }

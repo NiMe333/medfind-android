@@ -47,4 +47,20 @@
         android:label="Institution Details"
         tools:layout="@layout/fragment_institute" />
 
+    <fragment
+        android:id="@+id/editInstitutionFragment"
+        android:name="com.example.medfind.EditInstitutionFragment"
+        android:label="fragment_edit_institution"
+        tools:layout="@layout/fragment_edit_institution">
+
+        <argument
+            android:name="institution"
+            app:argType="com.example.lib.Institution" />
+    </fragment>
+
+    <!-- Dodaj akcijo iz NearbyFragment -->
+    <action
+        android:id="@+id/action_nearbyFragment_to_editInstitutionFragment"
+        app:destination="@id/editInstitutionFragment" />
+
 </navigation>

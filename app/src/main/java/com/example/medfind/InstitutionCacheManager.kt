@@ -83,4 +83,10 @@ class InstitutionCacheManager(private val context: Context) {
             return null
         }
     }
+    fun clearCache() {
+        if (cacheFile.exists()) {
+            cacheFile.delete()
+            Log.d("CacheManager", "🗑️ Cache počiščen")
+        }
+    }
 }

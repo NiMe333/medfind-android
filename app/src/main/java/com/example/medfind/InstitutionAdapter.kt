@@ -12,7 +12,9 @@ import org.osmdroid.util.GeoPoint
 class InstitutionAdapter(
     private val institutions: MutableList<Institution>,
     private val userLocation: GeoPoint? = null,
-    private val onClick: (Institution) -> Unit
+    private val onClick: (Institution) -> Unit,
+    private val onEdit: ((Institution) -> Unit)? = null,  // 🆕 NOVO
+    private val onDelete: ((Institution) -> Unit)? = null  // 🆕 NOVO
 ) : RecyclerView.Adapter<InstitutionAdapter.InstitutionViewHolder>() {
 
     class InstitutionViewHolder(
@@ -37,7 +39,7 @@ class InstitutionAdapter(
             tvName.text = institution.name
             tvAddress.text = institution.address
 
-            val amenityType = institution.contacts ?: ""
+            val amenityType = institution.contacts ?: institution.amenity ?: ""
             when (amenityType) {
                 "hospital" -> {
                     chipType.text = "BOLNIŠNICA"
@@ -74,10 +76,83 @@ class InstitutionAdapter(
             } ?: run {
                 tvDistance.visibility = View.GONE
             }
+
+            // 🆕 NOVO: Prikaži "UREJENO" badge če je bila ustanova urejena
+            if (institution.isEdited) {
+                chipEdited.visibility = View.VISIBLE
+            } else {
+                chipEdited.visibility = View.GONE
+            }
+
+            // 🆕 NOVO: Prikaži warning če manjkajo kontaktni podatki
+            if (!institution.hasContactInfo()) {
+                iconWarning.visibility = View.VISIBLE
+                iconWarning.setColorFilter(
+                    ContextCompat.getColor(holder.itemView.context, android.R.color.holo_orange_dark)
+                )
+            } else {
+                iconWarning.visibility = View.GONE
+            }
         }
 
+        // Click listener za prikaz podrobnosti
         holder.itemView.setOnClickListener {
             onClick(institution)
+        }
+
+        // 🆕 NOVO: Long click za opcije
+        holder.itemView.setOnLongClickListener {
+            showOptionsDialog(holder, institution)
+            true
+        }
+    }
+
+    // 🆕 NOVO: Prikaži dialog z opcijami
+    private fun showOptionsDialog(holder: InstitutionViewHolder, institution: Institution) {
+        val context = holder.itemView.context
+        val options = arrayOf(
+            context.getString(R.string.edit),
+            context.getString(R.string.delete)
+        )
+
+        android.app.AlertDialog.Builder(context)
+            .setTitle(institution.name)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> onEdit?.invoke(institution)  // Uredi
+                    1 -> confirmDelete(context, institution)  // Izbriši
+                }
+            }
+            .show()
+    }
+
+    // 🆕 NOVO: Potrdi brisanje
+    private fun confirmDelete(context: android.content.Context, institution: Institution) {
+        android.app.AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.delete_confirmation))
+            .setMessage(context.getString(R.string.delete_institution_message, institution.name))
+            .setPositiveButton(context.getString(R.string.delete)) { _, _ ->
+                onDelete?.invoke(institution)
+            }
+            .setNegativeButton(context.getString(R.string.cancel), null)
+            .show()
+    }
+
+    // 🆕 NOVO: Odstrani element iz seznama
+    fun removeItem(institution: Institution) {
+        val position = institutions.indexOf(institution)
+        if (position != -1) {
+            institutions.removeAt(position)
+            notifyItemRemoved(position)
+        }
+    }
+
+    // 🆕 NOVO: Posodobi element v seznamu
+    fun updateItem(institution: Institution) {
+        val position = institutions.indexOfFirst { it.id == institution.id }
+        if (position != -1) {
+            institutions[position] = institution
+            notifyItemChanged(position)
         }
     }
 }

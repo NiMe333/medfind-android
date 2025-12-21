@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import com.example.medfind.databinding.FragmentSettingsBinding
 import androidx.core.content.edit
 import androidx.core.content.ContextCompat
@@ -60,6 +61,22 @@ class SettingsFragment : Fragment() {
 
         binding.btnSlovenian.setOnClickListener {
             changeLanguage("sl", prefs)
+        }
+        binding.btnResetDeleted.setOnClickListener {
+            val editedRepo = EditedInstitutionsRepository(requireContext())
+            val cacheManager = InstitutionCacheManager(requireContext())
+
+            editedRepo.clearDeletedInstitutions()
+            cacheManager.clearCache() // 🔥 Počisti tudi cache
+
+            // Sproži event za osvežitev
+            AppEvents.refreshNearby.postValue(true)
+
+            Toast.makeText(
+                requireContext(),
+                "Izbrisane ustanove so bile obnovljene",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
