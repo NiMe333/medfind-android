@@ -436,6 +436,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 viewModel.userLocation,
                 onNavigateClick = { position ->
                     viewModel.userLocation?.let { userLoc ->
+                        // Generiraj notifikacijo
+                        val institution = elementToInstitution(inst)
+                        NotificationHelper.showNavigationNotification(
+                            requireContext(),
+                            institution,
+                            userLoc.latitude,
+                            userLoc.longitude,
+                            isSOS = false
+                        )
+
+                        // Nariši pot
                         drawRouteToHospital(userLoc, position)
                         mapView.controller.animateTo(position, 18.0, 1500L)
                     }
