@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">MedFind</string>
+    <string name="hello_blank_fragment">Pozdravljen prazen fragment</string>
+
+    <string name="btn_emergency">Nujna pomoč</string>
+    <string name="btn_home">Domov</string>
+    <string name="btn_nearby">V bližini</string>
+    <string name="btn_map">Zemljevid</string>
+    <string name="btn_settings">Nastavitve</string>
+    <string name="btn_sos">SOS</string>
+
+    <!-- Preference Titles -->
+    <string name="messages_header">Sporočila</string>
+    <string name="sync_header">Sinhronizacija</string>
+
+    <!-- Messages Preferences -->
+    <string name="signature_title">Podpis</string>
+    <string name="reply_title">Odgovor</string>
+
+    <!-- Sync Preferences -->
+    <string name="sync_title">Sinhronizacija</string>
+    <string name="attachment_title">Nalaganje dohodnih prilog</string>
+    <string name="attachment_summary_on">Samodejno prenesi priloge za dohodna sporočila</string>
+    <string name="attachment_summary_off">Priloge prenesi samo ob ročni zahtevi</string>
+
+    <string name="institution_icon">Ikona ustanove</string>
+    <string name="zdravstveni_dom_ljubljana">Zdravstveni dom Ljubljana</string>
+    <string name="hospital">Bolnišnica</string>
+    <string name="address">Zaloška cesta 2, 1000 Ljubljana</string>
+
+    <string name="settings">Nastavitve</string>
+    <string name="enable_notifications">Omogoči obvestila</string>
+    <string name="enable_dark_mode">Omogoči temni način</string>
+    <string name="back">Nazaj</string>
+
+    <string name="location">Lokacija</string>
+    <string name="distance">Razdalja</string>
+    <string name="distance_away">2,5 km stran</string>
+
+    <string name="contact">Kontakt</string>
+    <string name="phone">Telefon</string>
+    <string name="email">E-pošta</string>
+    <string name="website">Spletna stran</string>
+    <string name="address_title">Naslov</string>
+
+
+    <string name="opening_hours">Delovni čas</string>
+    <string name="open_24_7">24/7</string>
+
+    <string name="additional_information">Dodatne informacije</string>
+    <string name="emergency">🚨 Urgenca</string>
+    <string name="specialization">Specializacija: kardiologija, pediatrija</string>
+    <string name="care_type">Tip oskrbe: primarno zdravstvo</string>
+
+    <string name="call">Pokliči</string>
+    <string name="navigation">Navigacija</string>
+    <string name="info">Informacije</string>
+    <string name="close">Zapri</string>
+
+    <string name="university_medical_center">Univerzitetni klinični center</string>
+    <string name="more_information">Več informacij</string>
+    <string name="navigate">Navigiraj</string>
+
+    <string name="home">Domov</string>
+    <string name="nearby">V bližini</string>
+    <string name="language">Jezik</string>
+
+</resources>

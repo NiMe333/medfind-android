@@ -2,7 +2,7 @@
     <string name="app_name">MedFind</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
-    <string name="btn_emergency">Emergency help</string>
+    <string name="btn_emergency">Emergency</string>
     <string name="btn_home">Home</string>
     <string name="btn_nearby">Nearby</string>
     <string name="btn_map">Map</string>
@@ -11,50 +11,57 @@
 
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
-    <string name="sync_header">Sync</string>
+    <string name="sync_header">Synchronization</string>
 
     <!-- Messages Preferences -->
-    <string name="signature_title">Your signature</string>
-    <string name="reply_title">Default reply action</string>
+    <string name="signature_title">Signature</string>
+    <string name="reply_title">Reply</string>
 
     <!-- Sync Preferences -->
-    <string name="sync_title">Sync email periodically</string>
-    <string name="attachment_title">Download incoming attachments</string>
-    <string name="attachment_summary_on">Automatically download attachments for incoming emails</string>
-    <string name="attachment_summary_off">Only download attachments when manually requested</string>
+    <string name="sync_title">Synchronization</string>
+    <string name="attachment_title">Incoming attachment download</string>
+    <string name="attachment_summary_on">Automatically download attachments for incoming messages</string>
+    <string name="attachment_summary_off">Download attachments only when requested manually</string>
+
     <string name="institution_icon">Institution icon</string>
-    <string name="zdravstveni_dom_ljubljana">Zdravstveni dom Ljubljana</string>
-    <string name="bolni_nica">Bolnišnica</string>
-    <string name="zalo_ka_cesta_2_1000_ljubljana">Zaloška cesta 2, 1000 Ljubljana</string>
-    <string name="_2_5_km">2.5 km</string>
+    <string name="zdravstveni_dom_ljubljana">Health Center Ljubljana</string>
+    <string name="hospital">Hospital</string>
+    <string name="address">Zaloška cesta 2, 1000 Ljubljana</string>
+
     <string name="settings">Settings</string>
-    <string name="enable_notifications">Enable Notifications</string>
-    <string name="enable_dark_mode">Enable Dark Mode</string>
-    <string name="nazaj">Nazaj</string>
+    <string name="enable_notifications">Enable notifications</string>
+    <string name="enable_dark_mode">Enable dark mode</string>
+    <string name="back">Back</string>
+
     <string name="location">Location</string>
-    <string name="naslov">Naslov</string>
-    <string name="_2_5_km_stran">2.5 km stran</string>
-    <string name="kontakt">Kontakt</string>
-    <string name="phone">Phone</string>
-    <string name="_386_1_522_50_50">+386 1 522 50 50</string>
-    <string name="email">Email</string>
-    <string name="info_kclj_si">info@kclj.si</string>
-    <string name="website">Website</string>
-    <string name="https_www_kclj_si">https://www.kclj.si</string>
-    <string name="opening_hours">Opening hours</string>
-    <string name="_24_7">24/7</string>
-    <string name="dodatne_informacije">Dodatne informacije</string>
-    <string name="urgenca">🚨 Urgenca</string>
-    <string name="specializacija_kardiologija_pediatrija">Specializacija: Kardiologija, Pediatrija</string>
-    <string name="tip_oskrbe_primarno_zdravstvo">Tip oskrbe: Primarno zdravstvo</string>
-    <string name="pokli_i">Pokliči</string>
-    <string name="navigacija">Navigacija</string>
-    <string name="info">info</string>
-    <string name="zapri">Zapri</string>
-    <string name="univerzitetni_klini_ni_center">Univerzitetni klinični center</string>
     <string name="distance">Distance</string>
-    <string name="ve_informacij">Več informacij</string>
-    <string name="navigiraj">Navigiraj</string>
+    <string name="distance_away">2.5 km away</string>
+
+    <string name="contact">Contact</string>
+    <string name="phone">Phone</string>
+    <string name="email">Email</string>
+    <string name="website">Website</string>
+    <string name="address_title">Address</string>
+
+    <string name="opening_hours">Opening hours</string>
+    <string name="open_24_7">24/7</string>
+
+    <string name="additional_information">Additional information</string>
+    <string name="emergency">🚨 Emergency</string>
+    <string name="specialization">Specialization: Cardiology, Pediatrics</string>
+    <string name="care_type">Care type: Primary healthcare</string>
+
+    <string name="call">Call</string>
+    <string name="navigation">Navigation</string>
+    <string name="info">Info</string>
+    <string name="close">Close</string>
+
+    <string name="university_medical_center">University Medical Center</string>
+    <string name="more_information">More information</string>
+    <string name="navigate">Navigate</string>
+
     <string name="home">Home</string>
     <string name="nearby">Nearby</string>
+    <string name="language">Language</string>
+
 </resources>

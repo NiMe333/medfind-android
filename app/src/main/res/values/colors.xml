@@ -14,4 +14,5 @@
     <color name="md_theme_error">#B00020</color>
     <color name="md_theme_onError">#FFFFFF</color>
     <color name="nav_item_unselected">#757575</color>
+    <color name="icon_tint">#1E88E5</color>
 </resources>
