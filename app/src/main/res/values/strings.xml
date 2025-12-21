@@ -86,13 +86,13 @@
     <string name="health_institution">HEALTH INSTITUTION</string>
 
     <string name="institution_deleted">institution deleted</string>
-    <string name="changes_saved">changes saved\n</string>
-    <string name="invalid_email">invalid email\n</string>
-    <string name="edit">edit\n</string>
+    <string name="changes_saved">Save changes</string>
+    <string name="invalid_email">invalid email</string>
+    <string name="edit">edit</string>
     <string name="delete">delete</string>
     <string name="delete_confirmation">Do you want to delete?</string>
     <string name="delete_institution_message">delete institution message</string>
-    <string name="cancel">cancel\n</string>
+    <string name="cancel">cancel</string>
 
     <string name="unknown_facility">Unknown facility</string>
     <string name="type_hospital">Hospital</string>

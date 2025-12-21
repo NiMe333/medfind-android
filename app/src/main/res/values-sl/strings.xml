@@ -85,14 +85,14 @@
     <string name="clinic">AMBULANTA</string>
     <string name="health_institution">ZDRAVSTVENA USTANOVA</string>
 
-    <string name="institution_deleted">institution deleted</string>
-    <string name="changes_saved">changes saved\n</string>
-    <string name="invalid_email">inavlid email\n</string>
-    <string name="edit">edit\n</string>
-    <string name="delete">delete</string>
+    <string name="institution_deleted">Izbrisana institucija</string>
+    <string name="changes_saved">Shrani spremembe</string>
+    <string name="invalid_email">napačen email</string>
+    <string name="edit">uredi</string>
+    <string name="delete">izbriši</string>
     <string name="delete_confirmation">Ali želite izbrisati?</string>
     <string name="delete_institution_message">delete institution message</string>
-    <string name="cancel">cancel\n</string>
+    <string name="cancel">Prekliči</string>
 
     <string name="unknown_facility">Neznana ustanova</string>
     <string name="type_hospital">Bolnišnica</string>

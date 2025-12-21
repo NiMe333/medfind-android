@@ -79,13 +79,13 @@ class InstituteFragment : Fragment() {
                     )
                 }
                 inst.isClinic() -> {
-                    ivIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
+                    ivIcon.setImageResource(R.drawable.ic_ylocation)
                     ivIcon.setColorFilter(
                         ContextCompat.getColor(requireContext(), android.R.color.holo_blue_dark)
                     )
                 }
                 else -> {
-                    ivIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
+                    ivIcon.setImageResource(R.drawable.ic_ylocation)
                 }
             }
 

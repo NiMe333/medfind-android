@@ -57,14 +57,14 @@ class InstitutionAdapter(
                 }
                 "clinic" -> {
                     chipType.text = "AMBULANTA"
-                    ivInstitutionIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
+                    ivInstitutionIcon.setImageResource(R.drawable.ic_ylocation)
                     ivInstitutionIcon.setColorFilter(
                         ContextCompat.getColor(holder.itemView.context, android.R.color.holo_blue_dark)
                     )
                 }
                 else -> {
                     chipType.text = "USTANOVA"
-                    ivInstitutionIcon.setImageResource(android.R.drawable.ic_menu_mylocation)
+                    ivInstitutionIcon.setImageResource(R.drawable.ic_ylocation)
                 }
             }
 
